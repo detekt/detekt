@@ -78,6 +78,7 @@ Several modules were renamed to make their purpose clearer:
 | `detekt-rules-errorprone`         | `detekt-rules-potential-bugs`       |
 | `detekt-report-xml`               | `detekt-report-checkstyle`          |
 | `detekt-report-md`                | `detekt-report-markdown`            |
+| `detekt-psi-utils`                | `detekt-rule-helpers`               |
 
 `detekt-report-txt` and `detekt-sample-extensions` were removed. `detekt-test` was split — see
 [Testing rules](#testing-rules).
@@ -550,8 +551,8 @@ Kotlin compiler's shaded IntelliJ classes.
 |--------------------------------------------|--------------------|
 | `io.gitlab.arturbosch.detekt.api`           | `dev.detekt.api`   |
 | `io.gitlab.arturbosch.detekt.api.internal`  | `dev.detekt.api` (most of it is public now) |
-| `io.gitlab.arturbosch.detekt.rules` (psi-utils helpers) | `dev.detekt.psi` |
-| `io.github.detekt.psi`                      | `dev.detekt.psi`   |
+| `io.gitlab.arturbosch.detekt.rules` (PSI helpers) | `dev.detekt.rulehelpers` |
+| `io.github.detekt.psi`                      | `dev.detekt.rulehelpers` |
 | `io.github.detekt.tooling`                  | `dev.detekt.tooling` |
 | `io.github.detekt.test.utils`               | `dev.detekt.test.utils` |
 | `org.jetbrains.kotlin.com.intellij.*`       | `com.intellij.*`   |
@@ -561,7 +562,7 @@ Kotlin compiler's shaded IntelliJ classes.
 -import io.gitlab.arturbosch.detekt.rules.isPartOf
 -import org.jetbrains.kotlin.com.intellij.psi.PsiElement
 +import dev.detekt.api.Rule
-+import dev.detekt.psi.isPartOf
++import dev.detekt.rulehelpers.isPartOf
 +import com.intellij.psi.PsiElement
 ```
 
@@ -829,7 +830,7 @@ updating. This is the API side of the
 - `DetektProgressListener` and `InvalidConfigurationError` are no longer part of the public API.
 - `configWithAndroidVariants` moved from `detekt-api` to `detekt-rules-ktlint-wrapper`.
 - If you embed detekt programmatically through `detekt-tooling`, `MaxIssuesReached` was replaced by
-  `IssuesFound`, `FunctionMatcher` moved to `dev.detekt.psi` in `detekt-psi-utils`, and
+  `IssuesFound`, `FunctionMatcher` moved to `dev.detekt.rulehelpers` in `detekt-rule-helpers`, and
   `ProjectSpec` gained an `analysisMode` property.
 
 ### Gradle plugin extension points
