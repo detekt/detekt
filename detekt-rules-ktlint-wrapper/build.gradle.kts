@@ -10,7 +10,7 @@ configurations.implementation {
 
 dependencies {
     compileOnly(projects.detektApi)
-    compileOnly(projects.detektPsiUtils)
+    compileOnly(projects.detektRuleHelpers)
 
     extraDepsToPackage(libs.ktlint.ruleEngine) {
         exclude(group = "org.jetbrains.kotlin")
@@ -25,7 +25,7 @@ dependencies {
     implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
     implementation(libs.kotlin.analysisApiIntellijImplementationComponents)
     testImplementation(projects.detektApi)
-    testRuntimeOnly(projects.detektPsiUtils)
+    testRuntimeOnly(projects.detektRuleHelpers)
     testImplementation(projects.detektTest)
     testImplementation(projects.detektTestAssertj)
     testImplementation(projects.detektTestUtils)

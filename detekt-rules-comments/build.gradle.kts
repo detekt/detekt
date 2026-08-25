@@ -5,11 +5,11 @@ plugins {
 
 dependencies {
     compileOnly(projects.detektApi)
-    compileOnly(projects.detektPsiUtils)
+    compileOnly(projects.detektRuleHelpers)
     api(libs.kotlin.analysisApiSurface)
     implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 
-    testRuntimeOnly(projects.detektPsiUtils)
+    testRuntimeOnly(projects.detektRuleHelpers)
     testImplementation(projects.detektTest)
     testImplementation(projects.detektTestAssertj)
     testImplementation(libs.assertj.core)

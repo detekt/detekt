@@ -5,7 +5,7 @@ plugins {
 dependencies {
     api(projects.detektApi)
     api(projects.detektTooling)
-    implementation(projects.detektPsiUtils)
+    implementation(projects.detektRuleHelpers)
     implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
     implementation(libs.kotlin.analysisApiSurface)
 
