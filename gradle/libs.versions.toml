@@ -65,7 +65,6 @@ slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
 snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version = "3.2" }
 
-# Official Kotlin Analysis API artifacts
 ## Can use on compile classpath (see https://youtrack.jetbrains.com/issue/KT-61404/Analysis-API-implement-proper-library-publishing-structure)
 kotlin-analysisApiSurface = { module = "org.jetbrains.kotlin:kotlin-analysis-api-surface", version.ref = "kotlin-analysisApi" }
 kotlin-analysisApiStandaloneSurface = { module = "org.jetbrains.kotlin:kotlin-analysis-api-standalone-surface", version.ref = "kotlin-analysisApi" }
@@ -75,19 +74,6 @@ kotlin-analysisApiImplementation = { module = "org.jetbrains.kotlin:kotlin-analy
 kotlin-analysisApiStandaloneImplementation = { module = "org.jetbrains.kotlin:kotlin-analysis-api-standalone-implementation", version.ref = "kotlin-analysisApi" }
 kotlin-analysisApiFirDiagnostics = { module = "org.jetbrains.kotlin:kotlin-analysis-api-fir-diagnostics", version.ref = "kotlin-analysisApi" }
 kotlin-analysisApiIntellijImplementationComponents = { module = "org.jetbrains.kotlin:kotlin-analysis-api-intellij-implementation-components", version.ref = "kotlin-analysisApi" }
-
-# Unofficial Kotlin Analysis API artifacts
-kotlin-analysisApiPlatformInterface = { module = "org.jetbrains.kotlin:analysis-api-platform-interface-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApiK2 = { module = "org.jetbrains.kotlin:analysis-api-k2-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApi = { module = "org.jetbrains.kotlin:analysis-api-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApiStandalone = { module = "org.jetbrains.kotlin:analysis-api-standalone-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-lowLevelApiFir = { module = "org.jetbrains.kotlin:low-level-api-fir-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-symbolLightClasses = { module = "org.jetbrains.kotlin:symbol-light-classes-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApiImplBase = { module = "org.jetbrains.kotlin:analysis-api-impl-base-for-ide", version.ref = "kotlin-analysisApi" }
-# Should be possible to remove when https://youtrack.jetbrains.com/issue/KT-81457 fixed
-kotlinx-coroutinesCore-intellij = { module = "org.jetbrains.intellij.deps.kotlinx:kotlinx-coroutines-core", version = "1.11.0-intellij-1" }
-# Can likely be removed in future - https://youtrack.jetbrains.com/issue/KT-73751/Analysis-API-Caffeine-dependency
-caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version = "2.9.3" }
 
 # Add dummy lib references so Renovate auto updates the version. Only the version number is referenced in build scripts so Renovate will ignore these otherwise.
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
