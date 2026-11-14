@@ -31,9 +31,9 @@ class UseLetSpec {
             "{ null }" to true,
         )
 
-        return conditions.flatMap { (condition, isNonNullCheck, isNullCheck) ->
-            exprs.flatMap { (left, leftIsNull) ->
-                exprs.map { (right, rightIsNull) ->
+        return conditions.flatMap { [condition, isNonNullCheck, isNullCheck] ->
+            exprs.flatMap { [left, leftIsNull] ->
+                exprs.map { [right, rightIsNull] ->
                     DynamicTest.dynamicTest("($condition) $left else $right") {
                         val expr = "fun test() = if ($condition) $left else $right"
                         val shouldFail = (isNonNullCheck && rightIsNull) || (isNullCheck && leftIsNull)

@@ -343,7 +343,7 @@ class YamlConfigSpec {
                 TestCase(Map::class, "map" to mapOf("hello" to "hola", "bye" to "adios", "threshold" to 1)),
             )
                 .flatMap { testCase -> parsedValues.keys.map { testCase to it } }
-                .map { (testCase, key) ->
+                .map { [testCase, key] ->
                     if (testCase.keyValue.containsKey(key)) {
                         val value = testCase.keyValue[key]
                         dynamicTest("correct value for key $key with type ${testCase.name}") {
