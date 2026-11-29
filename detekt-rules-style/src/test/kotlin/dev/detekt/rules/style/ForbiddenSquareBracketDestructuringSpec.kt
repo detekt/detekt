@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.junit.jupiter.api.Test
 
 @KotlinCoreEnvironmentTest
-class ForbiddenPositionBasedDestructuringSpec(private val env: KotlinEnvironmentContainer) {
-    private val subject = ForbiddenPositionBasedDestructuring(Config.empty)
+class ForbiddenSquareBracketDestructuringSpec(private val env: KotlinEnvironmentContainer) {
+    private val subject = ForbiddenSquareBracketDestructuring(Config.empty)
     private val settings = LanguageVersionSettingsImpl(
         LanguageVersion.LATEST_STABLE,
         ApiVersion.LATEST_STABLE,
@@ -89,7 +89,7 @@ class ForbiddenPositionBasedDestructuringSpec(private val env: KotlinEnvironment
         """.trimIndent()
         assertThat(subject.lintWithContext(env, code, languageVersionSettings = settings)).hasSize(1)
 
-        val rule = ForbiddenPositionBasedDestructuring(TestConfig("allowedClasses" to listOf("example.Coordinate")))
+        val rule = ForbiddenSquareBracketDestructuring(TestConfig("allowedClasses" to listOf("example.Coordinate")))
         assertThat(rule.lintWithContext(env, code, languageVersionSettings = settings)).isEmpty()
     }
 
@@ -104,7 +104,7 @@ class ForbiddenPositionBasedDestructuringSpec(private val env: KotlinEnvironment
                 val [a, b] = Pair(1, 2)
             }
         """.trimIndent()
-        val rule = ForbiddenPositionBasedDestructuring(TestConfig("allowedClasses" to listOf("example.Point")))
+        val rule = ForbiddenSquareBracketDestructuring(TestConfig("allowedClasses" to listOf("example.Point")))
         val findings = rule.lintWithContext(env, code, languageVersionSettings = settings)
         assertThat(findings).hasSize(1)
         assertThat(findings.single()).hasStartSourceLocation(line = 6, column = 5)

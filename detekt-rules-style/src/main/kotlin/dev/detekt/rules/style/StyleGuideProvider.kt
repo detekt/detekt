@@ -43,7 +43,7 @@ class StyleGuideProvider : DefaultRuleSetProvider {
                 ::ForbiddenMethodCall,
                 ::ForbiddenNamedParam,
                 ::ForbiddenOptIn,
-                ::ForbiddenPositionBasedDestructuring,
+                ::ForbiddenSquareBracketDestructuring,
                 ::ForbiddenSuperclass,
                 ::ForbiddenSuppress,
                 ::FunctionOnlyReturningConstant,

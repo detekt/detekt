@@ -14,23 +14,27 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypeParameterType
 import org.jetbrains.kotlin.psi.KtDestructuringDeclaration
 
 /**
- * Reports square-bracket destructuring of classes outside the configured allowlist.
+ * Reports square-bracket position based destructuring of classes outside the configured allowlist.
  * Reordering properties of a data class can silently change which value is assigned to each variable.
  *
  * <noncompliant>
+ * data class Route(val origin: String, val destination: String)
+ *
  * fun printRoute(route: Route) {
  *     val [origin, destination] = route
  * }
  * </noncompliant>
  *
  * <compliant>
+ * data class Route(val origin: String, val destination: String)
+ *
  * fun printRoute(route: Route) {
  *     val origin = route.origin
  *     val destination = route.destination
  * }
  * </compliant>
  */
-class ForbiddenPositionBasedDestructuring(config: Config) :
+class ForbiddenSquareBracketDestructuring(config: Config) :
     Rule(config, "Prefer name-based destructuring for classes whose component order may change."),
     RequiresAnalysisApi {
 
