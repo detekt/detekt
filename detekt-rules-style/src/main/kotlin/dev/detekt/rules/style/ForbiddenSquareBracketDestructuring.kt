@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.psi.KtDestructuringDeclaration
 /**
  * Reports square-bracket position based destructuring of classes outside the configured allowlist.
  * Reordering properties of a data class can silently change which value is assigned to each variable.
+ * With `-Xname-based-destructuring=complete`, parentheses select properties by name.
  *
  * <noncompliant>
  * data class Route(val origin: String, val destination: String)
@@ -29,8 +30,7 @@ import org.jetbrains.kotlin.psi.KtDestructuringDeclaration
  * data class Route(val origin: String, val destination: String)
  *
  * fun printRoute(route: Route) {
- *     val origin = route.origin
- *     val destination = route.destination
+ *     val (origin, destination) = route
  * }
  * </compliant>
  */
