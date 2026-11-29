@@ -467,6 +467,23 @@ class DetektTaskDslSpec {
     }
 
     @Nested
+    inner class `with max heap size and the Worker API enabled` {
+        private val config = """
+            detekt {
+                maxHeapSize = "768m"
+            }
+        """.trimIndent()
+        private val builder = kotlin().dryRun()
+        private val gradleRunner = builder.withDetektConfig(config).build()
+        private val result = gradleRunner.runDetektTask("-Pdetekt.use.worker.api=true")
+
+        @Test
+        fun `starts the worker process with the max heap size`() {
+            assertThat(result.output).containsPattern("""Starting process 'Gradle Worker Daemon \d+'.*-Xmx768m""")
+        }
+    }
+
+    @Nested
     inner class `with an additional plugin configured using a custom dependencies block` {
         private val config = """
             detekt {
