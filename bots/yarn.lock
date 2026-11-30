@@ -64,9 +64,9 @@
     universal-user-agent "^7.0.0"
 
 "@octokit/endpoint@^11.0.5":
-  version "11.0.5"
-  resolved "https://registry.yarnpkg.com/@octokit/endpoint/-/endpoint-11.0.5.tgz#d7ec88843bfeeea692fee97b52e7c2cdc0393db4"
-  integrity sha512-iXa654H3yFafF/ieHkukfbgWo2rmXD2ceD0ZOtrPhw1bc3FDch1d9N/TNs0FQ1/cIbwb7kspUX8jzIs8nzb9DQ==
+  version "11.0.6"
+  resolved "https://registry.yarnpkg.com/@octokit/endpoint/-/endpoint-11.0.6.tgz#bd6f1bf11dd4f359c34543c5c000907075491f58"
+  integrity sha512-H52ocs+dXsxmLtMPqabXz0p+mNWfe5RacpUHq8sB6mJLiMPU6PF/7O0Bl/U8a8WrV1NzWNYpXwZW0zo0BeoT2A==
   dependencies:
     "@octokit/types" "^18.0.0"
     universal-user-agent "^7.0.2"
@@ -89,9 +89,9 @@
     universal-user-agent "^6.0.0"
 
 "@octokit/graphql@^9.0.5":
-  version "9.0.5"
-  resolved "https://registry.yarnpkg.com/@octokit/graphql/-/graphql-9.0.5.tgz#da0bc3584d79f958e5373b5ed1e98425ca5efdc0"
-  integrity sha512-bt/hm03LeU6Vy7FwTrkkC9p3XGT/lBwClglMqxBSe5/q0E5CdJTXeAqEI0vlw89/LF/G6tryTIH8HirZ3prMVg==
+  version "9.0.6"
+  resolved "https://registry.yarnpkg.com/@octokit/graphql/-/graphql-9.0.6.tgz#5e8cf0a6fa95ee9bba68bac0b6b410e154652e13"
+  integrity sha512-NZuqjuSGn8DEMq4fq/QWhg6DoqGdNOkKPi5R1kZ8Y3k+MqeRopYRSa3hccdHhGP4ISfV8BHv9+YURO4TEkbRWQ==
   dependencies:
     "@octokit/request" "^10.0.16"
     "@octokit/types" "^18.0.0"
@@ -167,9 +167,9 @@
     "@octokit/types" "^18.0.0"
 
 "@octokit/request@^10.0.16":
-  version "10.0.16"
-  resolved "https://registry.yarnpkg.com/@octokit/request/-/request-10.0.16.tgz#b548f8f848ffe4ccf5082142fac096fe7b8222b2"
-  integrity sha512-A0zWGjHzISIb+9ccG8s0dq7LKO5zVpJLRICjgUb+sJxEWqn8RUHB1rD3AE51+PECvXHIxqZ1VVvs4fHTSD9nUQ==
+  version "10.0.19"
+  resolved "https://registry.yarnpkg.com/@octokit/request/-/request-10.0.19.tgz#33ae771d41e6a21bb5dadb02340fb103821d43fb"
+  integrity sha512-FgcDrtnG33ZF4STrBzO6DLfoy5RhqZAiWdfpZRojiEd8O8UU+FqCWQ/7ucUDEXYnKsBk/70R3D8hFkqR2x6lRg==
   dependencies:
     "@octokit/endpoint" "^11.0.5"
     "@octokit/request-error" "^7.1.2"
