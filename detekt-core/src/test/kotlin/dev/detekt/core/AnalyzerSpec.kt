@@ -60,6 +60,32 @@ class AnalyzerSpec {
         }
 
         @Test
+        fun `exception message contains the exception type`() {
+            val testFile = path.resolve("Test.kt")
+            val settings = createProcessingSettings()
+            val analyzer = Analyzer(
+                settings,
+                createRuleDescriptor(
+                    ::FaultyRuleWithLinkageError,
+                    """
+                        custom:
+                          FaultyRuleWithLinkageError:
+                            active: true
+                    """.trimIndent()
+                        .toConfig("custom", "FaultyRuleWithLinkageError"),
+                )
+            )
+
+            assertThatThrownBy { settings.use { analyzer.run(listOf(compileForTest(testFile))) } }
+                .isInstanceOf(IllegalStateException::class.java)
+                .hasMessageContaining("The original exception type was: ${NoSuchMethodError::class.java.name}")
+                .hasMessageContaining(
+                    "The original exception message was: java.lang.Object " +
+                        "dev.detekt.api.Config.valueOrNull(java.lang.String)"
+                )
+        }
+
+        @Test
         fun `throw error explicitly in parallel when config has wrong value in config`() {
             val testFile = path.resolve("Test.kt")
             val settings = createProcessingSettings {
@@ -446,6 +472,15 @@ private open class MaxLineLength(config: Config) : Rule(config, "TestDescription
 private class FaultyRule(config: Config) : Rule(config, "") {
     override fun visitKtFile(file: KtFile): Unit =
         throw object : IllegalStateException("Deliberately triggered error.") {}
+}
+
+/**
+ * Simulates a rule jar compiled against a different detekt version: calling a method that
+ * no longer exists fails with a [NoSuchMethodError] whose localized message has no class name.
+ */
+private class FaultyRuleWithLinkageError(config: Config) : Rule(config, "") {
+    override fun visitKtFile(file: KtFile): Unit =
+        throw NoSuchMethodError("java.lang.Object dev.detekt.api.Config.valueOrNull(java.lang.String)")
 }
 
 private class FaultyRuleNoStackTrace(config: Config) : Rule(config, "") {
