@@ -99,6 +99,7 @@ private fun throwIllegalStateException(file: KtFile, error: Throwable): Nothing 
     val message = """
         Analyzing ${file.absolutePath()} led to an exception.
         Location: ${error.stackTrace.firstOrNull()?.toString()}
+        The original exception type was: ${error.javaClass.name}
         The original exception message was: ${error.localizedMessage}
         Running detekt '${whichDetekt()}' on Java '${whichJava()}' on OS '${whichOS()}'
         If the exception message does not help, please feel free to create an issue on our GitHub page.
