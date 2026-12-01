@@ -10,6 +10,7 @@ internal fun RuleInstance.toDescriptor() =
         id = "detekt.$ruleSetId.$id",
         name = id,
         shortDescription = MultiformatMessageString(text = description),
+        help = MultiformatMessageString(text = description),
         helpURI = url?.toString(),
         defaultConfiguration = ReportingConfiguration(
             enabled = active,

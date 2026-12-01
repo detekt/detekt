@@ -63,6 +63,14 @@ class SarifOutputReportSpec {
 
         assertThat(report).isEqualToIgnoringWhitespace(expectedReport)
     }
+
+    @Test
+    fun `populates help with the rule description`() {
+        val descriptor = createRuleInstances().first().toDescriptor()
+
+        assertThat(descriptor.help?.text).isEqualTo("Description A")
+        assertThat(descriptor.help?.markdown).isNull()
+    }
 }
 
 private fun createRuleInstances() =
