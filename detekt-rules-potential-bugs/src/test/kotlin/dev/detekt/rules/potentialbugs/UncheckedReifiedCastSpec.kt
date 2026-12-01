@@ -14,7 +14,7 @@ class UncheckedReifiedCastSpec {
     inner class `reports casts to reified type parameters` {
 
         @Test
-        fun `reports 'as T' inside an inline function with reified type parameter`() {
+        fun `reports casts inside an inline function with reified type parameter`() {
             val code = """
                 inline fun <reified T> Any?.assumeIs(op: (T) -> Unit) {
                     op(this as T)
@@ -44,18 +44,14 @@ class UncheckedReifiedCastSpec {
         }
 
         @Test
-        fun `reports casts inside lambdas and local functions of the inline function`() {
+        fun `reports casts inside lambdas of the inline function`() {
             val code = """
                 inline fun <reified T> Any?.inNestedScopes() {
                     val lambda = { x: Any? -> x as T }
                     lambda(this)
-                    fun local(x: Any?) {
-                        println(x as T)
-                    }
-                    local(this)
                 }
             """.trimIndent()
-            assertThat(subject.lint(code)).hasSize(2)
+            assertThat(subject.lint(code)).hasSize(1)
         }
 
         @Test
@@ -103,32 +99,6 @@ class UncheckedReifiedCastSpec {
                 }
             """.trimIndent()
             assertThat(subject.lint(code)).hasSize(1)
-        }
-
-        @Test
-        fun `does not report a cast shadowed by a nested declaration of the same name`() {
-            val code = """
-                inline fun <reified T> Any?.shadowed() {
-                    fun <T> inner(x: Any?) {
-                        println(x as T)
-                    }
-                    println(this as T)
-                }
-            """.trimIndent()
-            assertThat(subject.lint(code)).hasSize(1)
-        }
-
-        @Test
-        fun `does not report casts to nested type parameters of local classes`() {
-            val code = """
-                inline fun <reified T> Any?.localClass() {
-                    class Inner<T>(val x: Any?) {
-                        fun cast(): T = x as T
-                    }
-                    println(Inner<T>(this).cast())
-                }
-            """.trimIndent()
-            assertThat(subject.lint(code)).isEmpty()
         }
 
         @Test

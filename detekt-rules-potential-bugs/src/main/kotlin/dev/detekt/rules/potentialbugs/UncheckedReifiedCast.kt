@@ -6,13 +6,11 @@ import dev.detekt.api.Finding
 import dev.detekt.api.Rule
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpressionWithTypeRHS
-import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtNullableType
 import org.jetbrains.kotlin.psi.KtOperationReferenceExpression
 import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
 import org.jetbrains.kotlin.psi.KtTypeElement
-import org.jetbrains.kotlin.psi.KtTypeParameter
 import org.jetbrains.kotlin.psi.KtUserType
 
 /**
@@ -24,11 +22,12 @@ import org.jetbrains.kotlin.psi.KtUserType
  * to the upper bound and can throw a `ClassCastException` that is hard to trace back.
  *
  * <noncompliant>
- * inline fun <reified T : Any> Any?.asListOfType(): List<T> =
- *     (this as List<*>).filterIsInstance<T>() // reported: `filterIsInstance` performs `as T` internally
- *
  * inline fun <reified T> Any?.assumeIs(op: (T) -> Unit) {
- *     op(this as T) // reported
+ *     op(this as T)
+ * }
+ *
+ * inline fun <reified T> Any?.assumeIsOrNull(op: (T?) -> Unit) {
+ *     op(this as? T)
  * }
  * </noncompliant>
  *
@@ -49,7 +48,7 @@ class UncheckedReifiedCast(config: Config) :
 
     override fun visitNamedFunction(function: KtNamedFunction) {
         if (function.hasModifier(KtTokens.INLINE_KEYWORD)) {
-            val reifiedTypeParameterNames = function.typeParameterNames(onlyReified = true)
+            val reifiedTypeParameterNames = function.reifiedTypeParameterNames()
             if (reifiedTypeParameterNames.isNotEmpty()) {
                 function.bodyExpression?.accept(ReifiedCastVisitor(reifiedTypeParameterNames))
             }
@@ -58,42 +57,14 @@ class UncheckedReifiedCast(config: Config) :
         super.visitNamedFunction(function)
     }
 
-    // Type parameters redeclared by a nested function, class or object shadow the reified type
-    // parameters of the outer function, so casts in that subtree must be ignored here.
     private inner class ReifiedCastVisitor(private val reifiedTypeParameterNames: Set<String>) : KtTreeVisitorVoid() {
-
-        private val shadowedTypeParameterNames = mutableSetOf<String>()
-
-        private fun withShadowed(typeParameters: List<KtTypeParameter>, block: () -> Unit) {
-            if (typeParameters.isEmpty()) {
-                block()
-            } else {
-                val previous = shadowedTypeParameterNames.toSet()
-                shadowedTypeParameterNames += typeParameterNames(typeParameters, onlyReified = false)
-                block()
-                shadowedTypeParameterNames.clear()
-                shadowedTypeParameterNames += previous
-            }
-        }
-
-        override fun visitNamedFunction(function: KtNamedFunction) {
-            withShadowed(function.typeParameters) {
-                super.visitNamedFunction(function)
-            }
-        }
-
-        override fun visitClassOrObject(classOrObject: KtClassOrObject) {
-            withShadowed(classOrObject.typeParameters) {
-                super.visitClassOrObject(classOrObject)
-            }
-        }
 
         override fun visitBinaryWithTypeRHSExpression(expression: KtBinaryExpressionWithTypeRHS) {
             val operationToken =
                 (expression.operationReference as? KtOperationReferenceExpression)?.operationSignTokenType
             if (operationToken == KtTokens.AS_KEYWORD || operationToken == KtTokens.AS_SAFE) {
                 val castedTypeName = expression.right?.typeElement?.unwrappedUserTypeName()
-                if (castedTypeName in reifiedTypeParameterNames && castedTypeName !in shadowedTypeParameterNames) {
+                if (castedTypeName in reifiedTypeParameterNames) {
                     report(
                         Finding(
                             Entity.from(expression),
@@ -109,12 +80,9 @@ class UncheckedReifiedCast(config: Config) :
     }
 }
 
-private fun KtNamedFunction.typeParameterNames(onlyReified: Boolean): Set<String> =
-    typeParameterNames(typeParameters, onlyReified)
-
-private fun typeParameterNames(typeParameters: List<KtTypeParameter>, onlyReified: Boolean): Set<String> =
+private fun KtNamedFunction.reifiedTypeParameterNames(): Set<String> =
     typeParameters
-        .filter { !onlyReified || it.modifierList?.hasModifier(KtTokens.REIFIED_KEYWORD) == true }
+        .filter { it.modifierList?.hasModifier(KtTokens.REIFIED_KEYWORD) == true }
         .mapTo(mutableSetOf()) { it.nameAsSafeName.identifier }
 
 private fun KtTypeElement?.unwrappedUserTypeName(): String? =
