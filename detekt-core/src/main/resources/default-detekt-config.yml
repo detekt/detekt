@@ -459,8 +459,6 @@ potential-bugs:
     active: false
   PropertyUsedBeforeDeclaration:
     active: false
-  UncheckedReifiedCast:
-    active: false
   UnconditionalJumpStatementInLoop:
     active: false
   UnnamedParameterUse:
