@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.psi.KtImportList
 import org.jetbrains.kotlin.psi.KtPackageDirective
 import org.jetbrains.kotlin.psi.KtReferenceExpression
 import org.jetbrains.kotlin.psi.psiUtil.getChildrenOfType
+import org.jetbrains.kotlin.psi.psiUtil.getQualifiedElementSelector
 import org.jetbrains.kotlin.psi.psiUtil.isDotReceiver
 
 /**
@@ -88,7 +89,7 @@ class UnusedImport(config: Config) :
                 if (aliasName in (namedReferencesInKDoc + namedReferencesAsString)) return false
                 val identifier = identifier()
                 if (identifier in namedReferencesInKDoc || identifier in staticReferencesAsString) return false
-                val fqNameUsed = importPath?.fqName in fqNames
+                val fqNameUsed = importPath?.fqName in fqNames || resolvedImportFqNames().any { it in fqNames }
                 val unresolvedNameUsed = identifier in unresolvedNamedReferencesAsString
 
                 return !fqNameUsed && !unresolvedNameUsed
@@ -203,6 +204,20 @@ class UnusedImport(config: Config) :
                     ?.fqNamesForImport
                     .orEmpty()
             }
+
+        @OptIn(KaImplementationDetail::class)
+        private fun KtImportDirective.resolvedImportFqNames(): Set<FqName> {
+            val selector =
+                importedReference?.getQualifiedElementSelector() as? KtReferenceExpression
+                    ?: return emptySet()
+            return analyze(selector) {
+                @Suppress("DEPRECATION")
+                (selector.reference as? KaBaseSimpleNameReference)
+                    ?.resolveToSymbols()
+                    ?.flatMapTo(mutableSetOf()) { it.fqNamesForImport }
+                    .orEmpty()
+            }
+        }
     }
 
     companion object {
