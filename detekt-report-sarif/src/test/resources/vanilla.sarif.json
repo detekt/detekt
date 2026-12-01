@@ -95,7 +95,8 @@
                 "level": "error"
               },
               "help": {
-                "text": "Description A"
+                "markdown": "Description A\n\n[Documentation](http://example.org/TestSmellA)",
+                "text": "Description A\n\nDocumentation: http://example.org/TestSmellA"
               },
               "helpUri": "http://example.org/TestSmellA",
               "id": "detekt.RuleSet1.TestSmellA",
@@ -110,7 +111,8 @@
                 "level": "warning"
               },
               "help": {
-                "text": "Description B"
+                "markdown": "Description B\n\n[Documentation](http://example.org/TestSmellB)",
+                "text": "Description B\n\nDocumentation: http://example.org/TestSmellB"
               },
               "helpUri": "http://example.org/TestSmellB",
               "id": "detekt.RuleSet2.TestSmellB",
@@ -125,7 +127,8 @@
                 "level": "note"
               },
               "help": {
-                "text": "Description C"
+                "markdown": "Description C\n\n[Documentation](http://example.org/TestSmellC)",
+                "text": "Description C\n\nDocumentation: http://example.org/TestSmellC"
               },
               "helpUri": "http://example.org/TestSmellC",
               "id": "detekt.RuleSet2.TestSmellC",
@@ -140,7 +143,8 @@
                 "level": "error"
               },
               "help": {
-                "text": "Description C"
+                "markdown": "Description C\n\n[Documentation](http://example.org/TestSmellC)",
+                "text": "Description C\n\nDocumentation: http://example.org/TestSmellC"
               },
               "helpUri": "http://example.org/TestSmellC",
               "id": "detekt.RuleSet2.TestSmellC/id",
