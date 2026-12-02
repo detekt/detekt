@@ -17,7 +17,16 @@ import org.junit.jupiter.params.provider.ValueSource
 class SuppressionsSpec {
 
     private fun KtElement.isSuppressedBy(): Boolean =
-        isSuppressedBy("RuleName", setOf("alias1", "alias2"), RuleSetId("RuleSetId"))
+        checkSuppressed("RuleName", setOf("alias1", "alias2"), RuleSetId("RuleSetId"))
+
+    /** Whether [isSuppressedBy] says so, checking that a [SuppressionCache] agrees, before and after caching. */
+    private fun KtElement.checkSuppressed(id: String, aliases: Set<String>, ruleSetId: RuleSetId?): Boolean {
+        val uncached = isSuppressedBy(id, aliases, ruleSetId)
+        val cache = SuppressionCache()
+        assertThat(cache.isSuppressed(this, id, aliases, ruleSetId)).isEqualTo(uncached)
+        assertThat(cache.isSuppressed(this, id, aliases, ruleSetId)).isEqualTo(uncached)
+        return uncached
+    }
 
     @Nested
     inner class DifferentSuppressLocation {
@@ -235,7 +244,17 @@ class SuppressionsSpec {
 
     @ParameterizedTest
     @ValueSource(
-        strings = ["all", "All", "ALL", "RuleName", "RuleSetId", "RuleSetId.RuleName", "RuleSetId:RuleName", "alias1", "alias2"]
+        strings = [
+            "all",
+            "All",
+            "ALL",
+            "RuleName",
+            "RuleSetId",
+            "RuleSetId.RuleName",
+            "RuleSetId:RuleName",
+            "alias1",
+            "alias2",
+        ]
     )
     fun shouldSuppress(value: String) {
         assertThat(compileContentForTest("""@file:Suppress("$value")""").isSuppressedBy()).isTrue()
@@ -278,15 +297,46 @@ class SuppressionsSpec {
     }
 
     @Test
+    fun `rule set ids only suppress when the rule set is known`() {
+        val file = compileContentForTest("""@file:Suppress("RuleSetId", "RuleSetId.Other", "RuleSetId:Other")""")
+        assertThat(file.checkSuppressed("Other", emptySet(), null)).isFalse()
+        assertThat(file.checkSuppressed("Third", emptySet(), RuleSetId("RuleSetId"))).isTrue()
+        assertThat(file.checkSuppressed("Other", emptySet(), RuleSetId("OtherSet"))).isFalse()
+    }
+
+    @Test
+    fun `one cache answers for different rules of a file`() {
+        val file = compileContentForTest(
+            """
+                @Suppress("RuleA", "Set2")
+                class OneClass {
+                    @SuppressWarnings("detekt:RuleB")
+                    fun function(parameter: String) = Unit
+                }
+            """.trimIndent()
+        )
+        val cache = SuppressionCache()
+        val parameter = file.getMethodParameter()
+        val set1 = RuleSetId("Set1")
+        assertThat(cache.isSuppressed(parameter, "RuleA", emptySet(), set1)).isTrue()
+        assertThat(cache.isSuppressed(parameter, "RuleB", emptySet(), set1)).isTrue()
+        assertThat(cache.isSuppressed(parameter, "RuleC", emptySet(), set1)).isFalse()
+        assertThat(cache.isSuppressed(parameter, "RuleC", setOf("RuleB"), set1)).isTrue()
+        assertThat(cache.isSuppressed(parameter, "RuleC", emptySet(), RuleSetId("Set2"))).isTrue()
+        assertThat(cache.isSuppressed(file.getClass(), "RuleB", emptySet(), set1)).isFalse()
+        assertThat(cache.isSuppressed(file, "RuleA", emptySet(), set1)).isFalse()
+    }
+
+    @Test
     fun neverSuppressForbiddenSuppress() {
         val file = compileContentForTest("""@file:Suppress("ForbiddenSuppress")""")
-        assertThat(file.isSuppressedBy("ForbiddenSuppress", emptySet())).isFalse()
+        assertThat(file.checkSuppressed("ForbiddenSuppress", emptySet(), null)).isFalse()
     }
 
     @Test
     fun neverSuppressForbiddenSuppress_withSlashId() {
         val file = compileContentForTest("""@file:Suppress("ForbiddenSuppress/foo")""")
-        assertThat(file.isSuppressedBy("ForbiddenSuppress", emptySet())).isFalse()
+        assertThat(file.checkSuppressed("ForbiddenSuppress", emptySet(), null)).isFalse()
     }
 }
 

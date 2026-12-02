@@ -1,20 +1,17 @@
 package dev.detekt.test.utils
 
 import com.intellij.openapi.util.Disposer
-import com.intellij.testFramework.LightVirtualFile
+import io.github.barteo.kc.aa.KcModuleConfig
+import io.github.barteo.kc.aa.KcStandalone
 import org.intellij.lang.annotations.Language
-import org.jetbrains.kotlin.analysis.api.standalone.buildStandaloneAnalysisAPISession
-import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtLibraryModule
-import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSdkModule
-import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSourceModule
 import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
-import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.psi.KtFile
 import java.io.File
 import java.lang.AutoCloseable
 import java.nio.file.Path
-import kotlin.io.path.Path
+import kotlin.io.path.createTempDirectory
+import kotlin.io.path.writeText
 
 private val shouldCompileTestSnippets by lazy(LazyThreadSafetyMode.NONE) {
     System.getProperty("compile-test-snippets", "false")!!.toBoolean()
@@ -22,10 +19,13 @@ private val shouldCompileTestSnippets by lazy(LazyThreadSafetyMode.NONE) {
 
 /**
  * The object to use the Kotlin Analysis API for code compilation.
+ *
+ * It analyzes code on kc's Analysis API session ([KcStandalone]), which reads the sources from disk: each [compile]
+ * writes its code to a directory of its own, which [close] deletes.
  */
 class KotlinAnalysisApiEngine : AutoCloseable {
-    private val targetPlatform = JvmPlatforms.defaultJvmPlatform
     private val disposable = Disposer.newDisposable()
+    private val sourceDirectories = mutableListOf<File>()
 
     /**
      * Compiles a given code string using Kotlin's Analysis API.
@@ -42,49 +42,39 @@ class KotlinAnalysisApiEngine : AutoCloseable {
         allowCompilationErrors: Boolean = shouldCompileTestSnippets,
         languageVersionSettings: LanguageVersionSettings = LanguageVersionSettingsImpl.DEFAULT,
     ): KtFile {
-        val session = buildStandaloneAnalysisAPISession(disposable) {
-            buildKtModuleProvider {
-                platform = targetPlatform
-
-                val jdk = buildKtSdkModule {
-                    addBinaryRootsFromJdkHome(Path(System.getProperty("java.home")), true)
-                    platform = targetPlatform
-                    libraryName = "sdk"
-                }
-
-                val additionalLibraries = buildKtLibraryModule {
-                    addBinaryRoots(jvmClasspathRoots.distinct())
-                    platform = targetPlatform
-                    libraryName = "classpath"
-                }
-
-                val vf = LightVirtualFile("dummy.kt", code)
-
-                val depVfs = dependencyCodes.mapIndexed { index, depCode ->
-                    LightVirtualFile("dependency_${index + 1}.kt", depCode)
-                }
-
-                addModule(
-                    buildKtSourceModule {
-                        addRegularDependency(jdk)
-                        addRegularDependency(additionalLibraries)
-                        addSourceVirtualFile(vf)
-                        addSourceVirtualFiles(depVfs)
-                        addSourceRoots(javaSourceRoots)
-                        platform = targetPlatform
-                        moduleName = "source"
-                        this.languageVersionSettings = languageVersionSettings
-                    }
-                )
-            }
+        val directory = createTempDirectory("detekt-test").toFile().canonicalFile
+        sourceDirectories += directory
+        directory.toPath().resolve(FILE_NAME).writeText(code)
+        dependencyCodes.forEachIndexed { index, dependencyCode ->
+            directory.toPath().resolve("dependency_${index + 1}.kt").writeText(dependencyCode)
         }
 
-        return (session.modulesWithFiles.values.flatten().single { it.name == "dummy.kt" } as KtFile).also {
+        val session = KcStandalone.open(
+            disposable,
+            KcModuleConfig(
+                moduleName = "source",
+                sourceRoots = listOf(directory),
+                javaSourceRoots = javaSourceRoots.map(Path::toFile),
+                libraries = jvmClasspathRoots.distinct().map(Path::toFile),
+                jdkHome = File(System.getProperty("java.home")),
+                languageVersionSettings = languageVersionSettings,
+            ),
+        )
+
+        return session.ktFiles.single { it.name == FILE_NAME }.also {
             if (!allowCompilationErrors) it.checkNoCompilationErrors()
         }
     }
 
     override fun close() {
-        Disposer.dispose(disposable)
+        try {
+            Disposer.dispose(disposable)
+        } finally {
+            sourceDirectories.forEach(File::deleteRecursively)
+        }
+    }
+
+    private companion object {
+        const val FILE_NAME = "dummy.kt"
     }
 }

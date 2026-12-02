@@ -53,7 +53,10 @@ class KotlinAnalysisApiEngineTest(val analysisApiEngine: KotlinAnalysisApiEngine
 
         assertThatThrownBy { analysisApiEngine.compile(codeWithMissingImport, allowCompilationErrors = false) }
             .isInstanceOf(IllegalStateException::class.java)
-            .hasMessage("ERROR Unresolved reference 'Random'. (dummy.kt:2:5)")
+            // The wording is the analysis's: kc's isn't kotlinc's.
+            .hasMessageStartingWith("ERROR ")
+            .hasMessageContaining("Random")
+            .hasMessageEndingWith("(dummy.kt:2:5)")
     }
 
     @RepeatedTest(10)

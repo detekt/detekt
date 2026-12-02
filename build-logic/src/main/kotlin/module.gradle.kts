@@ -55,6 +55,9 @@ tasks.withType<Test>().configureEach {
     }
 }
 
+/** The modules whose Kotlin sources don't compile against kotlin-compiler. */
+val withoutKotlinCompiler = setOf("detekt-gradle-plugin", "detekt-utils")
+
 kotlin {
     compilerOptions {
         extraWarnings = true
@@ -62,6 +65,17 @@ kotlin {
 
         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
         freeCompilerArgs.add("-Xreturn-value-checker=check")
+        if (project.name !in withoutKotlinCompiler) {
+            // kotlin-compiler 2.4.21, kc's Analysis API's, put the message collector key and the K1 API that the psi
+            // utilities still use behind opt-ins, and marks some of the PSI (KtResolvable) experimental. In a module
+            // that doesn't compile against kotlin-compiler, the markers are unresolved: a warning, an error with
+            // warningsAsErrors.
+            optIn.addAll(
+                "org.jetbrains.kotlin.config.MessageCollectorAccess",
+                "org.jetbrains.kotlin.K1Deprecation",
+                "org.jetbrains.kotlin.psi.KtExperimentalApi",
+            )
+        }
 
         if (project.name != "detekt-gradle-plugin") {
             // Only enable progressive mode in non-DGP modules. DGP doesn't compile with latest language version so

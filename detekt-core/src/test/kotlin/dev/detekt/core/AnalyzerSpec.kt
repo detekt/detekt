@@ -2,6 +2,9 @@ package dev.detekt.core
 
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiManager
+import com.intellij.testFramework.LightVirtualFile
+import dev.detekt.api.AutoCorrectable
 import dev.detekt.api.Config
 import dev.detekt.api.Configuration
 import dev.detekt.api.Entity
@@ -25,6 +28,7 @@ import dev.detekt.tooling.api.AnalysisMode
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.intellij.lang.annotations.Language
+import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtPsiFactory
@@ -35,9 +39,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.net.URI
+import java.nio.file.Path
 import java.util.concurrent.CompletionException
 import kotlin.io.path.Path
 import kotlin.io.path.absolute
+import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.name
 
 class AnalyzerSpec {
 
@@ -441,6 +448,38 @@ class AnalyzerSpec {
         }
     }
 
+    @Nested
+    inner class `suppressions with autocorrect` {
+
+        @Test
+        fun `a suppression that a correctable rule adds is seen by the rules after it`() {
+            val code = """
+                fun foo() = Unit
+            """.trimIndent()
+            val correctable = """
+                custom:
+                  autoCorrect: true
+                  ReportFunctions:
+                    active: true
+                    autoCorrect: true
+                  AddSuppression:
+                    active: true
+                    autoCorrect: true
+            """.trimIndent()
+
+            val findings = createProcessingSettings { rules { autoCorrect = true } }.use { settings ->
+                Analyzer(
+                    settings,
+                    // Reads foo's suppressions before AddSuppression adds one.
+                    createRuleDescriptor(::ReportFunctions, correctable.toConfig("custom", "ReportFunctions")),
+                    createRuleDescriptor(::AddSuppression, correctable.toConfig("custom", "AddSuppression")),
+                )
+                    .run(listOf(compileContentAt(code, path.resolve("Test.kt"))))
+            }
+            assertThat(findings.map { it.ruleInstance.id }).containsExactly("ReportFunctions")
+        }
+    }
+
     // https://github.com/detekt/detekt/issues/9297
     @Nested
     @KotlinAnalysisApiEngineTest
@@ -493,6 +532,41 @@ private class ReportOnFileCopy(config: Config) : Rule(config, "TestDescription")
             val location = Location.from(it)
             val entity = Entity.from(it, Location(location.source, location.endSource, location.text, path))
             report(Finding(entity, description))
+        }
+    }
+}
+
+/**
+ * A file of [code] that rules can change, as [compileContentForTest]'s, but at [filePath]: an issue's path is made
+ * relative to the base path, which on Windows [compileContentForTest]'s `\Test.kt`, with no drive, has none to.
+ */
+private fun compileContentAt(code: String, filePath: Path): KtFile {
+    val file = object : LightVirtualFile(filePath.name, KotlinFileType.INSTANCE, code) {
+        override fun getPath(): String = filePath.invariantSeparatorsPathString
+    }
+    return PsiManager.getInstance(compileContentForTest("").project).findFile(file) as KtFile
+}
+
+private class ReportFunctions(config: Config) :
+    Rule(config, "TestDescription"),
+    AutoCorrectable {
+    override fun visitNamedFunction(function: KtNamedFunction) {
+        report(Finding(Entity.from(function), description))
+    }
+}
+
+/** Reports each function, and suppresses itself on it. */
+private class AddSuppression(config: Config) :
+    Rule(config, "TestDescription"),
+    AutoCorrectable {
+    override fun visitNamedFunction(function: KtNamedFunction) {
+        // Reported before the change, whose text the file's document doesn't have.
+        report(Finding(Entity.from(function), description))
+        if (autoCorrect) {
+            // A plain PSI change: Kotlin PSI's own mutations (addAnnotationEntry) need a KtPsiMutationService,
+            // which kotlin-compiler 2.4.21 has no implementation of. The functions here have no modifier list.
+            val suppression = KtPsiFactory(function.project).createModifierList("@Suppress(\"${ruleName.value}\")")
+            function.addBefore(suppression, function.firstChild)
         }
     }
 }

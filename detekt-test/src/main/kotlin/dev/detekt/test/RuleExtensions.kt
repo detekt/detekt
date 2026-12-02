@@ -29,17 +29,13 @@ fun Rule.lint(
         "${this.ruleName} requires Analysis API so you should use lintWithContext instead of lint"
     }
     if (compile && shouldCompileTestSnippets) {
-        try {
-            KotlinAnalysisApiEngine().use {
-                it.compile(
-                    code = content,
-                    jvmClasspathRoots = createEnvironment().jvmClasspathRoots,
-                    languageVersionSettings = languageVersionSettings,
-                    allowCompilationErrors = false,
-                )
-            }
-        } catch (ex: RuntimeException) {
-            if (!ex.isNoMatchingOutputFiles()) throw ex
+        KotlinAnalysisApiEngine().use {
+            it.compile(
+                code = content,
+                jvmClasspathRoots = createEnvironment().jvmClasspathRoots,
+                languageVersionSettings = languageVersionSettings,
+                allowCompilationErrors = false,
+            )
         }
     }
     val ktFile = compileContentForTest(content)
@@ -99,6 +95,3 @@ private fun KtElement.isSuppressedBy(id: RuleName): Boolean {
         .map { it.replace("\"", "") }
         .any { it == id.value }
 }
-
-private fun RuntimeException.isNoMatchingOutputFiles() =
-    message?.contains("Compilation produced no matching output files") == true

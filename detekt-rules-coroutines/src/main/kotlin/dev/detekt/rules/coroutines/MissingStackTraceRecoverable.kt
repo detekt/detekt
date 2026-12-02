@@ -129,7 +129,7 @@ class MissingStackTraceRecoverable(config: Config) :
                     (it is KaJavaFieldSymbol && !it.isStatic) ||
                         (
                             it is KaPropertySymbol && !it.isStatic &&
-                                (it.isDelegatedProperty || it.hasBackingField)
+                                (it.isDelegated || it.hasBackingField)
                             )
                 }
         }

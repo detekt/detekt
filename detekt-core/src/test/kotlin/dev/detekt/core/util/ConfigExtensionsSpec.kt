@@ -8,6 +8,7 @@ import dev.detekt.test.utils.resourceAsPath
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import java.nio.file.Path
 
 class IsActiveOrDefaultSpec {
 
@@ -52,6 +53,13 @@ class ShouldAnalyzeFileSpec {
     fun `Only check relative path`() {
         val config = TestConfig(Config.EXCLUDES_KEY to listOf("**/cases/*.kt"))
         assertThat(config.shouldAnalyzeFile(file, basePath)).isTrue()
+    }
+
+    @Test
+    fun `needs no relative path for a config without filters`() {
+        val path = lazy<Path> { error("the relative path of a file on another root than the base path") }
+        assertThat(shouldAnalyzeFile(Config.empty.createPathFilters(), path)).isTrue()
+        assertThat(path.isInitialized()).isFalse()
     }
 
     @Test

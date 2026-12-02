@@ -16,7 +16,19 @@ internal fun Config.shouldAnalyzeFile(file: KtFile, basePath: Path): Boolean {
     return filters == null || !filters.isIgnored(file, basePath)
 }
 
-private fun Config.createPathFilters(): PathFilters? {
+/**
+ * [shouldAnalyzeFile] for the file at [relativePath] (see [analyzedPath]), with this config's [filters].
+ * The path is computed only for a config with filters, as [shouldAnalyzeFile] computes it: on Windows,
+ * a file whose path has another root than the base path has none.
+ */
+internal fun shouldAnalyzeFile(filters: PathFilters?, relativePath: Lazy<Path>): Boolean =
+    filters == null || !filters.isIgnored(relativePath.value)
+
+/** The path of [ktFile] that a config's path filters match. */
+internal fun analyzedPath(ktFile: KtFile, basePath: Path): Path =
+    Path(".", ktFile.absolutePath().relativeTo(basePath).toString())
+
+internal fun Config.createPathFilters(): PathFilters? {
     val includes = valueOrDefault(Config.INCLUDES_KEY, emptyList<String>())
     val excludes = valueOrDefault(Config.EXCLUDES_KEY, emptyList<String>())
     return PathFilters.of(includes, excludes)

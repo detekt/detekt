@@ -11,13 +11,18 @@ import dev.detekt.api.RuleInstance
 import dev.detekt.api.Severity
 import dev.detekt.api.internal.whichDetekt
 import dev.detekt.api.valueOrDefault
-import dev.detekt.core.suppressors.isSuppressedBy
+import dev.detekt.core.suppressors.SuppressionCache
+import dev.detekt.core.util.analyzedPath
+import dev.detekt.core.util.createPathFilters
 import dev.detekt.core.util.shouldAnalyzeFile
 import dev.detekt.suppressors.buildSuppressors
 import dev.detekt.tooling.api.AnalysisMode
+import dev.detekt.utils.PathFilters
 import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import java.nio.file.Path
+import java.util.IdentityHashMap
 
 internal class Analyzer(
     private val settings: ProcessingSettings,
@@ -25,6 +30,21 @@ internal class Analyzer(
     private val processors: List<FileProcessListener>,
     private val analysisMode: AnalysisMode,
 ) {
+    // The path filters of each rule's config and of its rule set's, made
+    // once: compiling their globs for each rule and file cost more than
+    // matching them.
+    private val pathFilters: Map<Config, PathFilters?> = IdentityHashMap<Config, PathFilters?>().also { m ->
+        for (r in rules) {
+            listOfNotNull(
+                r.config,
+                r.config.parent
+            ).forEach { c -> if (!m.containsKey(c)) m[c] = c.createPathFilters() }
+        }
+    }
+
+    private fun filters(c: Config): PathFilters? =
+        if (pathFilters.containsKey(c)) pathFilters[c] else c.createPathFilters()
+
     fun run(ktFiles: Collection<KtFile>): List<Issue> {
         val languageVersionSettings = settings.languageVersionSettings
 
@@ -60,25 +80,32 @@ internal class Analyzer(
     }
 
     private fun analyze(file: KtFile, languageVersionSettings: LanguageVersionSettings): List<Issue> {
+        val path = lazy { analyzedPath(file, settings.spec.projectSpec.basePath) }
+        // This file's suppressions, read once for all its rules and dropped
+        // when it is done.
+        val suppressions = SuppressionCache()
         val (correctableRules, otherRules) = rules.asSequence()
             .filter { ruleDescriptor ->
-                ruleDescriptor.config.parent?.shouldAnalyzeFile(file, settings.spec.projectSpec.basePath) != false
+                ruleDescriptor.config.parent?.let { shouldAnalyzeFile(filters(it), path) } != false
             }
             .filter { ruleDescriptor ->
-                ruleDescriptor.config.shouldAnalyzeFile(file, settings.spec.projectSpec.basePath)
+                shouldAnalyzeFile(filters(ruleDescriptor.config), path)
             }
             .map { ruleDescriptor ->
                 ruleDescriptor.ruleInstance to ruleDescriptor.ruleProvider(ruleDescriptor.config)
             }
             .filterNot { (ruleInstance, rule) ->
-                file.isSuppressedBy(ruleInstance.id, rule.aliases, ruleInstance.ruleSetId)
+                suppressions.isSuppressed(file, ruleInstance, rule)
             }
             .partition { (_, rule) -> rule.autoCorrect }
 
         return (correctableRules + otherRules).flatMap { (ruleInstance, rule) ->
-            rule.visitFile(file, languageVersionSettings)
+            val findings = rule.visitFile(file, languageVersionSettings)
+            // Autocorrect may have changed the annotations.
+            if (settings.spec.rulesSpec.autoCorrect && rule.autoCorrect) suppressions.clear()
+            findings
                 .filterNot {
-                    it.entity.ktElement.isSuppressedBy(ruleInstance.id, rule.aliases, ruleInstance.ruleSetId)
+                    suppressions.isSuppressed(it.entity.ktElement, ruleInstance, rule)
                 }
                 .filterSuppressedFindings(rule, analysisMode, file)
                 .map { it.toIssue(ruleInstance, ruleInstance.severity, settings.spec.projectSpec.basePath) }
@@ -131,3 +158,6 @@ private fun Location.toIssue(basePath: Path): Issue.Location =
     Issue.Location(source, endSource, text, basePath.relativize(path))
 
 private val Rule.aliases: Set<String> get() = config.valueOrDefault(Config.ALIASES_KEY, emptyList<String>()).toSet()
+
+private fun SuppressionCache.isSuppressed(element: KtElement, ruleInstance: RuleInstance, rule: Rule): Boolean =
+    isSuppressed(element, ruleInstance.id, rule.aliases, ruleInstance.ruleSetId)

@@ -38,6 +38,12 @@ dependencyAnalysis {
             includeDependency("org.junit.jupiter:junit-jupiter-api")
             includeDependency("org.junit.jupiter:junit-jupiter-params")
         }
+        // kc's Analysis API: detekt-kotlin-analysis-api brings kc-aa, which brings kc-aa-api, the Analysis API.
+        bundle("kc-analysis-api") {
+            includeDependency(":detekt-kotlin-analysis-api")
+            includeDependency("io.github.barteo.kc:kc-aa")
+            includeDependency("io.github.barteo.kc:kc-aa-api")
+        }
     }
 }
 
