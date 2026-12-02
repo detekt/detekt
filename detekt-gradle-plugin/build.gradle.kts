@@ -19,7 +19,7 @@ plugins {
     id("idea")
     id("com.gradle.plugin-publish") version "2.2.1"
     // We use this published version of the detekt plugin to self analyse this project.
-    id("dev.detekt") version "2.0.0-alpha.6"
+    id("dev.detekt") version "2.0.0-alpha.7"
     id("com.github.gmazzo.buildconfig") version "6.1.2"
 }
 
@@ -159,7 +159,7 @@ dependencies {
     jacocoAgentRuntime("org.jacoco:org.jacoco.agent:${libs.versions.jacoco.get()}:runtime")
 
     // We use this published version of the detekt-rules-ktlint-wrapper to self analyse this project.
-    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.6")
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.7")
 }
 
 gradlePlugin {
