@@ -1027,4 +1027,42 @@ class UnusedImportSpec(val env: KotlinEnvironmentContainer) {
             .singleElement()
             .hasMessage("The import 'kotlin.io.path.Path' is unused.")
     }
+
+    @Test
+    fun `does not report Java static field imported through subclass`() {
+        val mainFile =
+            """
+            import java.util.GregorianCalendar.YEAR
+
+            fun f() = YEAR
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile)).isEmpty()
+    }
+
+    @Test
+    fun `does not report Java static method imported through subclass`() {
+        val mainFile =
+            """
+            import java.util.GregorianCalendar.getInstance
+
+            fun f() = getInstance()
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile)).isEmpty()
+    }
+
+    @Test
+    fun `reports unused Java static field imported through subclass`() {
+        val mainFile =
+            """
+            import java.util.GregorianCalendar.YEAR
+
+            fun f() = 1
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile))
+            .singleElement()
+            .hasMessage("The import 'java.util.GregorianCalendar.YEAR' is unused.")
+    }
 }
