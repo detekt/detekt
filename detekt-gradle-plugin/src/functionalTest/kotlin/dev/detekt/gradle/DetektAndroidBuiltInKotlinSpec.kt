@@ -131,6 +131,16 @@ class DetektAndroidBuiltInKotlinSpec {
                         )
                 }
             }
+
+            @Test
+            @DisplayName("task :app:detektDebug depends on :app:compileDebugKotlin")
+            fun appDetektDebugDependsOnCompileDebugKotlin() {
+                gradleRunner.runTasksAndCheckResult("--dry-run", ":app:detektDebug") { buildResult ->
+                    assertThat(buildResult.output).containsPattern(
+                        """(?s):app:compileDebugKotlin\s+SKIPPED.*:app:detektDebug\s+SKIPPED"""
+                    )
+                }
+            }
         }
 
         @Nested
