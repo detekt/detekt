@@ -45,7 +45,7 @@ class DetektAndroidBuiltInKotlinSpec {
                     numberOfSourceFilesPerSourceDir = 1,
                     numberOfFindings = 1,
                     buildFileContent = joinGradleBlocks(
-                        appPluginBlock(pluginApplied, applyKsp = true),
+                        appPluginBlock(pluginApplied),
                         androidBlock(dslEnabled = true),
                         DETEKT_REPORTS_BLOCK,
                     ),
@@ -130,6 +130,24 @@ class DetektAndroidBuiltInKotlinSpec {
                             ":app:detektTest",
                         )
                 }
+            }
+        }
+
+        @Nested
+        inner class `configures KSP compilation dependencies` {
+            val projectLayout = ProjectLayout(numberOfSourceFilesInRootPerSourceDir = 0).apply {
+                addSubmodule(
+                    name = "app",
+                    numberOfSourceFilesPerSourceDir = 1,
+                    buildFileContent = joinGradleBlocks(
+                        appPluginBlock(pluginApplied, applyKsp = true),
+                        androidBlock(dslEnabled = true),
+                    ),
+                    srcDirs = listOf("src/main/kotlin"),
+                )
+            }
+            val gradleRunner = createGradleRunnerAndSetupProject(projectLayout, propertyEnabled).also {
+                it.writeProjectFile("app/src/main/AndroidManifest.xml", manifestContent)
             }
 
             @Test
