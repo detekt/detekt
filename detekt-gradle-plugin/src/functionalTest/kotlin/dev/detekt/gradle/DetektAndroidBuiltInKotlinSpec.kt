@@ -45,7 +45,7 @@ class DetektAndroidBuiltInKotlinSpec {
                     numberOfSourceFilesPerSourceDir = 1,
                     numberOfFindings = 1,
                     buildFileContent = joinGradleBlocks(
-                        appPluginBlock(pluginApplied),
+                        appPluginBlock(pluginApplied, applyKsp = true),
                         androidBlock(dslEnabled = true),
                         DETEKT_REPORTS_BLOCK,
                     ),
@@ -133,12 +133,16 @@ class DetektAndroidBuiltInKotlinSpec {
             }
 
             @Test
-            @DisplayName("task :app:detektDebug depends on :app:compileDebugKotlin")
-            fun appDetektDebugDependsOnCompileDebugKotlin() {
+            @DisplayName("task :app:detektDebug depends on :app:kspDebugKotlin and :app:compileDebugKotlin")
+            fun appDetektDebugDependsOnKspAndCompileDebugKotlin() {
                 gradleRunner.runTasksAndCheckResult("--dry-run", ":app:detektDebug") { buildResult ->
-                    assertThat(buildResult.output).containsPattern(
-                        """(?s):app:compileDebugKotlin\s+SKIPPED.*:app:detektDebug\s+SKIPPED"""
-                    )
+                    val output = buildResult.output
+                    assertThat(output.indexOf(":app:kspDebugKotlin SKIPPED"))
+                        .isGreaterThanOrEqualTo(0)
+                        .isLessThan(output.indexOf(":app:compileDebugKotlin SKIPPED"))
+                    assertThat(output.indexOf(":app:compileDebugKotlin SKIPPED"))
+                        .isGreaterThanOrEqualTo(0)
+                        .isLessThan(output.indexOf(":app:detektDebug SKIPPED"))
                 }
             }
         }
@@ -803,12 +807,13 @@ private val SAMPLE_ACTIVITY_USING_VIEW_BINDING = """
     
 """.trimIndent() // Last line to prevent NewLineAtEndOfFile.
 
-private fun appPluginBlock(applyBuiltInPlugin: Boolean) =
+private fun appPluginBlock(applyBuiltInPlugin: Boolean, applyKsp: Boolean = false) =
     """
         plugins {
             id("dev.detekt")
             id("com.android.application")
             ${if (applyBuiltInPlugin) """id("com.android.built-in-kotlin")""" else ""}
+            ${if (applyKsp) """id("com.google.devtools.ksp")""" else ""}
         }
     """.trimIndent()
 
