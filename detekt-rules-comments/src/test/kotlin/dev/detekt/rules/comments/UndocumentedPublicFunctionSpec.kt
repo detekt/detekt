@@ -359,12 +359,12 @@ class UndocumentedPublicFunctionSpec {
         }
 
         @Test
-        fun `reports function returning an intersection type`() {
+        fun `reports function returning a definitely non-nullable type`() {
             val code = """
                 /**
-                 * Returns a value.
+                 * Returns a non-null value.
                  */
-                fun value(): String & Any = "x"
+                fun <T> value(t: T): T & Any = t!!
             """.trimIndent()
             assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
         }
