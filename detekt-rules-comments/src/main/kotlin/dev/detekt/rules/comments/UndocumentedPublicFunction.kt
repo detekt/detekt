@@ -8,8 +8,12 @@ import dev.detekt.api.Rule
 import dev.detekt.api.config
 import dev.detekt.psi.isProtected
 import dev.detekt.psi.isPublicNotOverridden
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtNamedFunction
+import org.jetbrains.kotlin.psi.KtNullableType
+import org.jetbrains.kotlin.psi.KtTypeElement
+import org.jetbrains.kotlin.psi.KtUserType
 import org.jetbrains.kotlin.psi.psiUtil.isObjectLiteral
 import org.jetbrains.kotlin.psi.psiUtil.isPublic
 import org.jetbrains.kotlin.psi.psiUtil.parents
@@ -85,14 +89,24 @@ class UndocumentedPublicFunction(config: Config) : Rule(config, "Public function
             shouldBeDocumented()
 
     private fun KtNamedFunction.isMissingReturnTag(): Boolean {
-        val returnType = typeReference?.text?.trim() ?: return false
-        return returnType !in NON_NULLABLE_UNIT_OR_NOTHING && !hasReturnTag()
+        val returnType = typeReference?.typeElement ?: return false
+        return !returnType.isUnitOrNothing() && !hasReturnTag()
     }
+
+    private fun KtTypeElement.isUnitOrNothing(): Boolean =
+        when (this) {
+            is KtNullableType -> node.findChildByType(KtTokens.QUEST) == null && innerType?.isUnitOrNothing() == true
+            is KtUserType -> referencedName in UNIT_OR_NOTHING && qualifier.isKotlinOrAbsent()
+            else -> false
+        }
+
+    private fun KtUserType?.isKotlinOrAbsent(): Boolean =
+        this == null || (referencedName == "kotlin" && qualifier == null)
 
     private fun KtNamedFunction.hasReturnTag(): Boolean =
         docComment?.getAllSections()?.any { it.findTagsByName("return").isNotEmpty() } == true
 
     private companion object {
-        private val NON_NULLABLE_UNIT_OR_NOTHING = setOf("Unit", "Nothing", "kotlin.Unit", "kotlin.Nothing")
+        private val UNIT_OR_NOTHING = setOf("Unit", "Nothing")
     }
 }

@@ -323,6 +323,57 @@ class UndocumentedPublicFunctionSpec {
         }
 
         @Test
+        fun `does not report function returning parenthesized Unit`() {
+            val code = """
+                /**
+                 * Prints a message.
+                 */
+                fun printMessage(): (Unit) = println("message")
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).isEmpty()
+        }
+
+        @Test
+        fun `does not report function returning annotated Unit`() {
+            val code = """
+                @Target(AnnotationTarget.TYPE)
+                annotation class Ann
+
+                /**
+                 * Prints a message.
+                 */
+                fun printMessage(): @Ann Unit = println("message")
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).isEmpty()
+        }
+
+        @Test
+        fun `reports function returning nullable parenthesized Unit`() {
+            val code = """
+                /**
+                 * Returns nothing or Unit.
+                 */
+                fun maybePrint(): (Unit)? = null
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
+        }
+
+        @Test
+        fun `reports function returning Unit from another package`() {
+            val code = """
+                class foo {
+                    class Unit
+                }
+
+                /**
+                 * Returns a unit from another package.
+                 */
+                fun count(): foo.Unit = foo.Unit()
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
+        }
+
+        @Test
         fun `reports function returning nullable Unit`() {
             val code = """
                 /**
