@@ -10,6 +10,24 @@ class LongMethodSpec {
     val subject = LongMethod(TestConfig("allowedLines" to 5))
 
     @Test
+    fun `should not count KDoc lines in methods`() {
+        val code = """
+            /**
+             * KDoc for the function.
+             */
+            fun methodWithKdoc(): Int {
+                /**
+                 * KDoc inside the body.
+                 */
+                val x = 1
+                return x
+            }
+        """.trimIndent()
+
+        assertThat(subject.lint(code)).isEmpty()
+    }
+
+    @Test
     fun `should find two long methods`() {
         val code = """
             fun longMethod() { // 6 lines

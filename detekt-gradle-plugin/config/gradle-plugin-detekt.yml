@@ -49,7 +49,7 @@ ktlint:
   TrailingCommaOnCallSite:
     active: false
 
-potential-bugs:
+standard-library:
   DoubleMutabilityForCollection:
     active: true
     mutableTypes:
