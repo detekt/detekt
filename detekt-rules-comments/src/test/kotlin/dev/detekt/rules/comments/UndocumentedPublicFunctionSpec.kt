@@ -301,6 +301,28 @@ class UndocumentedPublicFunctionSpec {
         }
 
         @Test
+        fun `does not report function returning qualified Unit`() {
+            val code = """
+                /**
+                 * Prints a message.
+                 */
+                fun printMessage(): kotlin.Unit = println("message")
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).isEmpty()
+        }
+
+        @Test
+        fun `does not report function returning qualified Nothing`() {
+            val code = """
+                /**
+                 * Always fails.
+                 */
+                fun fail(): kotlin.Nothing = throw IllegalStateException()
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).isEmpty()
+        }
+
+        @Test
         fun `reports function returning nullable Unit`() {
             val code = """
                 /**
@@ -318,6 +340,28 @@ class UndocumentedPublicFunctionSpec {
                  * Returns nothing or Nothing.
                  */
                 fun maybeFail(): Nothing? = null
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
+        }
+
+        @Test
+        fun `reports function returning qualified nullable Unit`() {
+            val code = """
+                /**
+                 * Returns nothing or Unit.
+                 */
+                fun maybePrint(): kotlin.Unit? = null
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
+        }
+
+        @Test
+        fun `reports function returning qualified nullable Nothing`() {
+            val code = """
+                /**
+                 * Returns nothing or Nothing.
+                 */
+                fun maybeFail(): kotlin.Nothing? = null
             """.trimIndent()
             assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
         }

@@ -86,9 +86,13 @@ class UndocumentedPublicFunction(config: Config) : Rule(config, "Public function
 
     private fun KtNamedFunction.isMissingReturnTag(): Boolean {
         val returnType = typeReference?.text?.trim() ?: return false
-        return returnType != "Unit" && returnType != "Nothing" && !hasReturnTag()
+        return returnType !in NON_NULLABLE_UNIT_OR_NOTHING && !hasReturnTag()
     }
 
     private fun KtNamedFunction.hasReturnTag(): Boolean =
         docComment?.getAllSections()?.any { it.findTagsByName("return").isNotEmpty() } == true
+
+    private companion object {
+        private val NON_NULLABLE_UNIT_OR_NOTHING = setOf("Unit", "Nothing", "kotlin.Unit", "kotlin.Nothing")
+    }
 }
