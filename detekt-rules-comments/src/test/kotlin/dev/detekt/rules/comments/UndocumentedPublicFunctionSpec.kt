@@ -348,6 +348,28 @@ class UndocumentedPublicFunctionSpec {
         }
 
         @Test
+        fun `reports function returning a function type`() {
+            val code = """
+                /**
+                 * Returns a mapper.
+                 */
+                fun mapper(): (Int) -> String = { it.toString() }
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
+        }
+
+        @Test
+        fun `reports function returning an intersection type`() {
+            val code = """
+                /**
+                 * Returns a value.
+                 */
+                fun value(): String & Any = "x"
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
+        }
+
+        @Test
         fun `reports function returning nullable parenthesized Unit`() {
             val code = """
                 /**
@@ -369,6 +391,23 @@ class UndocumentedPublicFunctionSpec {
                  * Returns a unit from another package.
                  */
                 fun count(): foo.Unit = foo.Unit()
+            """.trimIndent()
+            assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
+        }
+
+        @Test
+        fun `reports function returning Unit nested under a kotlin type name`() {
+            val code = """
+                class foo {
+                    class kotlin {
+                        class Unit
+                    }
+                }
+
+                /**
+                 * Returns a unit from a nested kotlin type.
+                 */
+                fun count(): foo.kotlin.Unit = foo.kotlin.Unit()
             """.trimIndent()
             assertThat(subjectRequiringReturnTag.lint(code)).hasSize(1)
         }
