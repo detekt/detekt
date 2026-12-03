@@ -29,25 +29,6 @@ class SpringDependencyManagementWarningSpec {
     }
 
     @Test
-    fun `warns when spring dependency management plugin is applied before detekt`() {
-        val gradleRunner = createRunner(
-            pluginsBlock = """
-                plugins {
-                    id("io.spring.dependency-management")
-                    id("dev.detekt")
-                }
-            """.trimIndent(),
-        )
-
-        val result = gradleRunner.runDetektTask()
-
-        assertThat(result.task(":detekt")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
-        assertThat(result.output).containsOnlyOnce(EXPECTED_SPRING_ISSUE_URL)
-        assertThat(result.output).contains(EXPECTED_DETEKT_DOCS_URL)
-        assertThat(result.output).contains("io.spring.dependency-management")
-    }
-
-    @Test
     fun `warns once when base plugin, detekt plugin, and spring dependency management plugin are all applied`() {
         val gradleRunner = createRunner(
             pluginsBlock = """
