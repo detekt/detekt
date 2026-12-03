@@ -5,7 +5,7 @@ jacoco = "0.8.16"
 junit = "6.1.3"
 kotlin-analysisApi = "2.4.21"
 # kc's Analysis API (io.github.barteo.kc), which implements the Analysis API of kotlin-analysisApi
-kc = "2.4.21-2"
+kc = "2.4.21-3"
 ktlint = "1.8.0"
 slf4j = "2.0.20"
 
