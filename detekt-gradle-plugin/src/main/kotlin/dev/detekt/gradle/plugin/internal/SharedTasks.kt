@@ -29,6 +29,7 @@ internal fun Project.registerJvmCompilationDetektTask(
     ) { detektTask ->
         val siblingTask = compilation.compileTaskProvider.map { it as KotlinJvmCompile }
 
+        detektTask.dependsOn(compilation.compileTaskProvider)
         detektTask.source(source)
         detektTask.libraries.convention(
             compilation.output.classesDirs,
@@ -87,6 +88,7 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
     ) { createBaselineTask ->
         val siblingTask = compilation.compileTaskProvider.map { it as KotlinJvmCompile }
 
+        createBaselineTask.dependsOn(compilation.compileTaskProvider)
         createBaselineTask.source(source)
         createBaselineTask.classpath.convention(
             compilation.output.classesDirs,
