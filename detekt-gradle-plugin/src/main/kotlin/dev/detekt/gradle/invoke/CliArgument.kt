@@ -6,6 +6,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFile
 import java.io.File
+import java.io.Serializable
 
 private const val DEBUG_PARAMETER = "--debug"
 private const val INPUT_PARAMETER = "--input"
@@ -31,6 +32,9 @@ private const val OPT_IN_PARAMETER = "-opt-in"
 private const val NO_JDK_PARAMETER = "-no-jdk"
 private const val MULTIPLATFORM_ENABLED_PARAMETER = "-Xmulti-platform"
 private const val EXPLICIT_API_MODE = "-Xexplicit-api"
+private const val FRAGMENTS_PARAMETER = "-Xfragments"
+private const val FRAGMENT_SOURCES_PARAMETER = "-Xfragment-sources"
+private const val FRAGMENT_REFINES_PARAMETER = "-Xfragment-refines"
 
 /* parameters passed with single hyphen prefix must be passed at end of command line argument list so they get passed
    as freeCompilerArgs
@@ -179,3 +183,34 @@ internal data class ExplicitApiArgument(val mode: String?) : CliArgument {
 
 internal data class MultiPlatformEnabledArgument(override val value: Boolean) :
     BoolCliArgument(value, MULTIPLATFORM_ENABLED_PARAMETER)
+
+/**
+ * A Kotlin source set taking part in a multiplatform compilation.
+ *
+ * @property sources source directories, relative to the project directory to keep the task relocatable
+ * @property refines names of the source sets this source set `dependsOn`
+ */
+internal data class SourceFragment(val name: String, val sources: List<String>, val refines: List<String>) :
+    Serializable {
+    companion object {
+        private const val serialVersionUID = 1L
+    }
+}
+
+internal data class SourceFragmentsArgument(val fragments: List<SourceFragment>, val projectDir: File) : CliArgument {
+    override fun toArgument(): List<String> {
+        if (fragments.isEmpty()) return emptyList()
+
+        val sources = fragments.flatMap { fragment ->
+            fragment.sources.map { "${fragment.name}:${projectDir.resolve(it).absolutePath}" }
+        }
+
+        val refines = fragments.flatMap { fragment -> fragment.refines.map { "${fragment.name}:$it" } }
+
+        return listOfNotNull(
+            "$FRAGMENTS_PARAMETER=${fragments.joinToString(",") { it.name }}",
+            sources.takeIf { it.isNotEmpty() }?.let { "$FRAGMENT_SOURCES_PARAMETER=${it.joinToString(",")}" },
+            refines.takeIf { it.isNotEmpty() }?.let { "$FRAGMENT_REFINES_PARAMETER=${it.joinToString(",")}" },
+        )
+    }
+}

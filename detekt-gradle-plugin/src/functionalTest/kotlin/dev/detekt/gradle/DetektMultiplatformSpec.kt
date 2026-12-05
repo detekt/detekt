@@ -134,6 +134,41 @@ class DetektMultiplatformSpec {
     }
 
     @Nested
+    inner class `multiplatform projects - source sets as fragments` {
+        val gradleRunner =
+            setupProject {
+                addSubmodule(
+                    "shared",
+                    1,
+                    buildFileContent = joinGradleBlocks(
+                        KMM_PLUGIN_BLOCK,
+                        """
+                            kotlin {
+                                jvm()
+                            }
+                        """.trimIndent(),
+                        DETEKT_BLOCK,
+                    ),
+                    srcDirs = listOf("src/commonMain/kotlin", "src/jvmMain/kotlin"),
+                )
+            }
+
+        @Test
+        fun `detektMainJvm passes the source sets as fragments`() {
+            gradleRunner.runTasksAndCheckResult(":shared:detektMainJvm") {
+                assertThat(it.output).containsPattern("""-Xfragments=(jvmMain,commonMain|commonMain,jvmMain) """)
+                assertThat(it.output).containsPattern(
+                    """-Xfragment-sources=\S*commonMain:\S*[/\\]shared[/\\]src[/\\]commonMain[/\\]kotlin"""
+                )
+                assertThat(it.output).containsPattern(
+                    """-Xfragment-sources=\S*jvmMain:\S*[/\\]shared[/\\]src[/\\]jvmMain[/\\]kotlin"""
+                )
+                assertThat(it.output).contains("-Xfragment-refines=jvmMain:commonMain")
+            }
+        }
+    }
+
+    @Nested
     @Disabled("TODO - needs further setup so Gradle properties can be set correctly")
     @EnabledIf("dev.detekt.gradle.DetektAndroidSpecKt#isAndroidSdkInstalled")
     inner class `multiplatform projects - Android target (legacy plugin)` {

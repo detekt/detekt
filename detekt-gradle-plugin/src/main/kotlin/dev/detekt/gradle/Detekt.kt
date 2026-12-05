@@ -31,6 +31,8 @@ import dev.detekt.gradle.invoke.MultiPlatformEnabledArgument
 import dev.detekt.gradle.invoke.NoJdkArgument
 import dev.detekt.gradle.invoke.OptInArguments
 import dev.detekt.gradle.invoke.ParallelArgument
+import dev.detekt.gradle.invoke.SourceFragment
+import dev.detekt.gradle.invoke.SourceFragmentsArgument
 import dev.detekt.gradle.plugin.isWorkerApiEnabled
 import org.gradle.api.Action
 import org.gradle.api.Incubating
@@ -178,6 +180,13 @@ abstract class Detekt @Inject constructor(
     @get:Optional
     internal abstract val explicitApi: Property<String>
 
+    /**
+     * The source sets of a multiplatform compilation. They let detekt analyse `expect` and `actual` declarations in
+     * separate modules, as the Kotlin compiler does.
+     */
+    @get:Input
+    internal abstract val sourceFragments: ListProperty<SourceFragment>
+
     init {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
     }
@@ -214,6 +223,7 @@ abstract class Detekt @Inject constructor(
             NoJdkArgument(noJdk.get()),
             ExplicitApiArgument(explicitApi.orNull),
             MultiPlatformEnabledArgument(multiPlatformEnabled.get()),
+            SourceFragmentsArgument(sourceFragments.get(), projectLayout.projectDirectory.asFile),
         ).plus(convertCustomReportsToArguments()).flatMap(CliArgument::toArgument)
             .plus("-no-stdlib")
             .plus("-no-reflect")
