@@ -61,6 +61,9 @@ import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
  * if (42 == returnsValue()) {}
  * val x = returnsValue()
  * </compliant>
+ *
+ * Annotations with `AnnotationRetention.SOURCE` are not visible to detekt when the annotated declaration is in
+ * a dependency. Use `BINARY` or `RUNTIME` retention for annotations that configure this rule.
  */
 @ActiveByDefault(since = "1.21.0")
 class IgnoredReturnValue(config: Config) :
