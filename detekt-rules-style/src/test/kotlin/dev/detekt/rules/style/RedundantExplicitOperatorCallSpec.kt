@@ -135,4 +135,76 @@ class RedundantExplicitOperatorCallSpec(val env: KotlinEnvironmentContainer) {
         val subject = RedundantExplicitOperatorCall(TestConfig("operators" to listOf("get")))
         assertThat(subject.lintWithContext(env, code)).isEmpty()
     }
+
+    @Test
+    fun `does not report property access`() {
+        val code = """
+            fun f(s: String) = s.length
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report call of a function that is not a supported operator`() {
+        val code = """
+            fun f(s: String) = s.trim()
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report call with more arguments than the operator form takes`() {
+        val code = """
+            class A {
+                fun plus(a: Int, b: Int): A = this
+            }
+
+            fun f(a: A) = a.plus(1, 2)
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report call with a trailing lambda`() {
+        val code = """
+            class A {
+                operator fun plus(block: () -> Unit): A = this
+            }
+
+            fun f(a: A) = a.plus { }
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report call with explicit type arguments`() {
+        val code = """
+            class A {
+                operator fun <T> plus(value: T): A = this
+            }
+
+            fun f(a: A) = a.plus<Int>(1)
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report call that cannot be resolved`() {
+        val code = """
+            fun f(a: Unknown) = a.plus(1)
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+    }
+
+    @Test
+    fun `does not report operator function whose parameters do not match the operator form`() {
+        val code = """
+            class A {
+                operator fun plus(a: Int, b: Int = 0): A = this
+            }
+
+            fun f(a: A) = a.plus(1)
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+    }
 }
