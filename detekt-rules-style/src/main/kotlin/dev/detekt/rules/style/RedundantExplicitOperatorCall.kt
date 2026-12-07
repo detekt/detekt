@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
+import org.jetbrains.kotlin.psi.KtSuperExpression
 
 /**
  * Reports explicit calls of an `operator fun` where its operator form can be used instead.
@@ -29,6 +30,7 @@ import org.jetbrains.kotlin.psi.KtQualifiedExpression
  * The rule does not report:
  * - safe calls (`a?.not()`), as an operator can't be called on a nullable type,
  * - calls with an implicit receiver (`with(a) { not() }`),
+ * - calls on `super` (`super.plus(other)`), as the operator syntax can't be used on `super`,
  * - calls that are followed by another call in a call chain (`a.plus(b).forEach { }`),
  * - calls of functions that are not marked as `operator`.
  *
@@ -78,7 +80,8 @@ class RedundantExplicitOperatorCall(config: Config) :
         call: KtCallExpression,
         operator: SupportedOperator,
     ): Boolean =
-        call.hasPlainArguments(operator.argumentCount) &&
+        receiverExpression !is KtSuperExpression &&
+            call.hasPlainArguments(operator.argumentCount) &&
             !isFollowedByAnotherCall() &&
             analyze(call) { call.isOperatorCall(operator.argumentCount) }
 

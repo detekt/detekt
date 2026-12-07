@@ -207,4 +207,32 @@ class RedundantExplicitOperatorCallSpec(val env: KotlinEnvironmentContainer) {
         """.trimIndent()
         assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
     }
+
+    @Test
+    fun `does not report plus called on super`() {
+        val code = """
+            open class Base {
+                operator fun plus(other: Int): Base = this
+            }
+
+            class Derived : Base() {
+                fun f() = super.plus(1)
+            }
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report not called on super`() {
+        val code = """
+            open class Base {
+                operator fun not(): Boolean = true
+            }
+
+            class Derived : Base() {
+                fun f() = super.not()
+            }
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
 }
