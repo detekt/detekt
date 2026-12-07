@@ -3,6 +3,7 @@ package io.gitlab.arturbosch.detekt.sample.extensions
 import dev.detekt.api.Config
 import dev.detekt.api.ConfigValidator
 import dev.detekt.api.Notification
+import dev.detekt.api.valueOrNull
 
 class SampleConfigValidator : ConfigValidator {
 

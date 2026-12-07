@@ -92,16 +92,17 @@ class OutdatedDocumentation(config: Config) :
         super.visitClass(klass)
         val classDeclarations = getClassDeclarations(klass)
         val overridePropertyNames = getOverridePropertyNames(klass)
-        val isInternalOrPrivate = isInternalOrPrivate(klass.primaryConstructor)
-        getOutdatedDocumentationViolations(klass, overridePropertyNames) {
-            if (isInternalOrPrivate) {
-                // only properties can be documented when the constructor is not part of the public API
-                classDeclarations.filterNot { it.type == DeclarationType.PARAM }
-            } else {
-                classDeclarations
+        val violations = getOutdatedDocumentationViolations(klass, overridePropertyNames) { classDeclarations }
+        if (violations.isNotEmpty() && (
+                !isInternalOrPrivate(klass.primaryConstructor) ||
+                    getOutdatedDocumentationViolations(klass, overridePropertyNames) {
+                        classDeclarations.filterNot { it.type == DeclarationType.PARAM }
+                    }.isNotEmpty()
+                )
+        ) {
+            violations.forEach { message ->
+                reportFinding(klass, message)
             }
-        }.forEach { message ->
-            reportFinding(klass, message)
         }
     }
 
