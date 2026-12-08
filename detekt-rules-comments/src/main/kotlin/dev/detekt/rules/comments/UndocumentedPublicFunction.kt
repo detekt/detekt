@@ -29,6 +29,9 @@ import org.jetbrains.kotlin.psi.psiUtil.parents
  * type are treated as returning `Unit` when they have a block body and are skipped when they have an
  * expression body.
  *
+ * The examples below assume that `requireReturnTag` is enabled. With the default configuration, a
+ * documented function missing a `@return` tag is not reported.
+ *
  * <noncompliant>
  * /**
  *  * Returns the current count.
