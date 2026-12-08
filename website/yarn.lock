@@ -3360,12 +3360,12 @@ accepts@^2.0.0:
     negotiator "^1.0.0"
 
 accepts@~1.3.8:
-  version "1.3.8"
-  resolved "https://registry.yarnpkg.com/accepts/-/accepts-1.3.8.tgz#0bf0be125b67014adcb0b0921e62db7bffe16b2e"
-  integrity sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==
+  version "1.3.9"
+  resolved "https://registry.yarnpkg.com/accepts/-/accepts-1.3.9.tgz#f6f4915c2bc9ba77f483209dfa980113a2653bf8"
+  integrity sha512-rE953YTErUDjIGLSJLf0OXT8AsdAFY8mI6ghNtJxWLNz5LqNYWCIJ8QfIZlDQI+QtmVUOGB59UrxMVdZ1Kni9Q==
   dependencies:
     mime-types "~2.1.34"
-    negotiator "0.6.3"
+    negotiator "~0.6.5"
 
 acorn-jsx@^5.0.0:
   version "5.3.2"
@@ -6838,11 +6838,6 @@ nanoid@^3.3.20:
   resolved "https://registry.yarnpkg.com/nanoid/-/nanoid-3.3.20.tgz#dfd4444d85aa10111ef66ba85ed72e08ba0855d8"
   integrity sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==
 
-negotiator@0.6.3:
-  version "0.6.3"
-  resolved "https://registry.yarnpkg.com/negotiator/-/negotiator-0.6.3.tgz#58e323a72fedc0d6f9cd4d31fe49f51479590ccd"
-  integrity sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg==
-
 negotiator@^1.0.0:
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/negotiator/-/negotiator-1.1.0.tgz#16e003d0db4ac24fd9df168edf871625deeae3df"
@@ -6850,10 +6845,10 @@ negotiator@^1.0.0:
   dependencies:
     content-type "^2.1.0"
 
-negotiator@~0.6.4:
-  version "0.6.4"
-  resolved "https://registry.yarnpkg.com/negotiator/-/negotiator-0.6.4.tgz#777948e2452651c570b712dd01c23e262713fff7"
-  integrity sha512-myRT3DiWPHqho5PrJaIRyaMv2kgYf0mUVgBNOYMuCH5Ki1yEiQaf/ZJuQ62nvpc44wL5WDbTX7yGJi1Neevw8w==
+negotiator@~0.6.4, negotiator@~0.6.5:
+  version "0.6.5"
+  resolved "https://registry.yarnpkg.com/negotiator/-/negotiator-0.6.5.tgz#d7756ed27fb0f22ee233eef86501f2004a760768"
+  integrity sha512-vW9jHoEh5h9LhFq1ty5UHkTKj41A4KXFxNhGt9NjLgftg+90zM0JztED16gRa9p+b/8R36ACwBTomlsQVgXnFQ==
 
 no-case@^3.0.4:
   version "3.0.4"
@@ -9144,10 +9139,10 @@ webpack-bundle-analyzer@^4.10.2:
     sirv "^2.0.3"
     ws "^7.3.1"
 
-webpack-dev-middleware@^8.7.1:
-  version "8.7.1"
-  resolved "https://registry.yarnpkg.com/webpack-dev-middleware/-/webpack-dev-middleware-8.7.1.tgz#c100887a6dba7413b29589ab2a7570f1a43afb00"
-  integrity sha512-YAragnD6ShuWfgmwPZSi8pdajh4daVMRG6tBG13f7+s0Ql9JItfAV2BCERGRp9uOIMGrOlc9s2bPeCk1Mw4ypA==
+webpack-dev-middleware@^8.7.3:
+  version "8.7.3"
+  resolved "https://registry.yarnpkg.com/webpack-dev-middleware/-/webpack-dev-middleware-8.7.3.tgz#d6ff393422cec11cec833531e85034c08443e2cb"
+  integrity sha512-Rk9dTUCxzW99jDwT7RahPGYfxTn2WBYBJ2ZUsIGmz70DsRK9v4Hi4N1g/OjiglacgDUJb2yi+8P1Xm8gESet/g==
   dependencies:
     memfs "^4.68.2"
     mime-db "^1.54.0"
@@ -9156,9 +9151,9 @@ webpack-dev-middleware@^8.7.1:
     ws "^8.18.3"
 
 webpack-dev-server@^5.2.2, webpack-dev-server@^6.0.0:
-  version "6.2.0"
-  resolved "https://registry.yarnpkg.com/webpack-dev-server/-/webpack-dev-server-6.2.0.tgz#1c43b6feccfb26dc2f7a84bf0b2e9ab0ff750882"
-  integrity sha512-LJ1SFroh10Myxl3cw47Hh7bE8jRO2xS84cpaaeMfvbG3BtyEo6OGtJgeOxvVcNbYNyekTzAusjSM7lHGk/jQKw==
+  version "6.2.1"
+  resolved "https://registry.yarnpkg.com/webpack-dev-server/-/webpack-dev-server-6.2.1.tgz#67448175fb2c62a7335cb9a90304bf67cd807419"
+  integrity sha512-T1XD1PprDHlhu0E8LbXqtcOYUEB/hAyd5KkasDu+JAYyDVNF2VWDfSAKLJqThXycs1prID+jYPqk5ha+DtBtOw==
   dependencies:
     "@types/bonjour" "^3.5.13"
     "@types/connect-history-api-fallback" "^1.5.4"
@@ -9178,11 +9173,12 @@ webpack-dev-server@^5.2.2, webpack-dev-server@^6.0.0:
     launch-editor "^2.14.2"
     open "^11.0.4"
     p-retry "^9.0.0"
+    parseurl "^1.3.3"
     schema-utils "^4.8.6"
     selfsigned "^5.5.0"
     serve-index "^1.9.2"
     tinyglobby "^0.2.17"
-    webpack-dev-middleware "^8.7.1"
+    webpack-dev-middleware "^8.7.3"
     ws "^8.23.1"
 
 webpack-merge@^5.9.0:
