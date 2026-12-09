@@ -776,6 +776,17 @@ style:
     active: false
   RedundantConstructorKeyword:
     active: true
+  RedundantExplicitOperatorCall:
+    active: false
+    operators:
+      - 'not'
+      - 'unaryPlus'
+      - 'unaryMinus'
+      - 'plus'
+      - 'minus'
+      - 'times'
+      - 'div'
+      - 'rem'
   RedundantExplicitType:
     active: false
   RedundantVisibilityModifier:
