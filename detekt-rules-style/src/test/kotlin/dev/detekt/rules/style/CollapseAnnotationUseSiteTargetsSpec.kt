@@ -379,7 +379,8 @@ class CollapseAnnotationUseSiteTargetsSpec(val env: KotlinEnvironmentContainer) 
             )
         """.trimIndent()
 
-        val findings = CollapseAnnotationUseSiteTargets(Config.empty).lintWithContext(env, code)
+        val findings = CollapseAnnotationUseSiteTargets(Config.empty)
+            .lintWithContext(env, code, allowCompilationErrors = true)
 
         assertThat(findings).isEmpty()
     }
