@@ -19,6 +19,23 @@ class SuppressionsSpec {
     private fun KtElement.isSuppressedBy(): Boolean =
         isSuppressedBy("RuleName", setOf("alias1", "alias2"), RuleSetId("RuleSetId"))
 
+    @Test
+    fun `returns the matching argument on the nearest declaration`() {
+        val file = compileContentForTest(
+            """
+                @Suppress("RuleName")
+                class OneClass {
+                    @Suppress("Other", "detekt:RuleSetId.RuleName")
+                    fun function() = Unit
+                }
+            """.trimIndent()
+        )
+        val method = requireNotNull(file.findDescendantOfType<KtFunction>())
+        val match = method.findSuppression("RuleName", emptySet(), RuleSetId("RuleSetId"))
+
+        assertThat(match).isSameAs(method.annotationEntries.single().valueArguments.last().getArgumentExpression())
+    }
+
     @Nested
     inner class DifferentSuppressLocation {
         @Nested
