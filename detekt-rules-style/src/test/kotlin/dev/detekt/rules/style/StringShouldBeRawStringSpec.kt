@@ -430,6 +430,78 @@ class StringShouldBeRawStringSpec {
         assertThat(findings).isEmpty()
     }
 
+    @Test
+    fun `does not report when string contains carriage return escape`() {
+        val code = """
+            fun test() {
+                val crlf = "line one\r\nline two \"quoted\"\r\n"
+            }
+        """.trimIndent()
+        val subject = StringShouldBeRawString(TestConfig(MAX_ESCAPED_CHARACTER_COUNT to 2))
+        val findings = subject.lint(code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `does not report when string contains backspace escape`() {
+        val code = """
+            fun test() {
+                val value = "foo\b\n\n\n"
+            }
+        """.trimIndent()
+        val subject = StringShouldBeRawString(TestConfig(MAX_ESCAPED_CHARACTER_COUNT to 2))
+        val findings = subject.lint(code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `does not report when string contains unicode escape`() {
+        val code = """
+            fun test() {
+                val value = "foo\u0005\n\n\n"
+            }
+        """.trimIndent()
+        val subject = StringShouldBeRawString(TestConfig(MAX_ESCAPED_CHARACTER_COUNT to 2))
+        val findings = subject.lint(code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `does not report when concatenated string contains carriage return escape`() {
+        val code = """
+            fun test() {
+                val value = "line one\r\n" + "line two \"quoted\"\r\n"
+            }
+        """.trimIndent()
+        val subject = StringShouldBeRawString(TestConfig(MAX_ESCAPED_CHARACTER_COUNT to 2))
+        val findings = subject.lint(code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `does report when escaped backslash precedes literal r`() {
+        val code = """
+            fun test() {
+                val value = "\\r\n\n\n"
+            }
+        """.trimIndent()
+        val subject = StringShouldBeRawString(TestConfig(MAX_ESCAPED_CHARACTER_COUNT to 2))
+        val findings = subject.lint(code)
+        assertThat(findings).hasSize(1)
+    }
+
+    @Test
+    fun `does report when carriage return escape is only inside interpolation`() {
+        val code = """
+            fun test(a: String) {
+                val value = "foo\n\n\n${'$'}{a.replace("\r", "")}"
+            }
+        """.trimIndent()
+        val subject = StringShouldBeRawString(TestConfig(MAX_ESCAPED_CHARACTER_COUNT to 2))
+        val findings = subject.lint(code)
+        assertThat(findings).hasSize(1)
+    }
+
     companion object {
         private const val MAX_ESCAPED_CHARACTER_COUNT = "maxEscapedCharacterCount"
         private const val IGNORED_CHARACTERS = "ignoredCharacters"
