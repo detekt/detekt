@@ -232,6 +232,7 @@ Integrations:
 - [Codefactor](http://codefactor.io/)
 - [GitHub Action: Detekt All](https://github.com/marketplace/actions/detekt-all)
 - [GitHub Action: Setup detekt](https://github.com/marketplace/actions/setup-detekt)
+- [Appcircle](https://docs.appcircle.io/workflows/android-specific-workflow-steps/detekt) is a mobile CI/CD platform that runs detekt as a built-in workflow step
 
 Custom rules and reports from 3rd parties can be found on our [**Detekt Marketplace**](https://detekt.dev/marketplace).
 
