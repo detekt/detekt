@@ -11,6 +11,8 @@ import dev.detekt.psi.isHashCodeFunction
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
+import org.jetbrains.kotlin.psi.KtThisExpression
+import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.isPropertyParameter
 
@@ -18,6 +20,9 @@ import org.jetbrains.kotlin.psi.psiUtil.isPropertyParameter
  * When a class overrides both equals() and hashCode(), both methods should typically use the
  * same set of properties. Using fields in hashCode() that are not compared in equals() or vice versa
  * can lead to bugs where equal objects have different hash codes, or unequal objects have identical hash codes.
+ *
+ * The rule is not applied when equals() or hashCode() passes `this` to another function, because
+ * the properties compared by that function are not visible.
  *
  * <noncompliant>
  * class Person(val name: String, val age: Int) {
@@ -63,7 +68,7 @@ class EqualsWithHashCodeUseSameFields(config: Config) :
         val equalsFunction = functions.firstOrNull { it.isEqualsFunction() }
         val hashCodeFunction = functions.firstOrNull { it.isHashCodeFunction() }
 
-        if (equalsFunction != null && hashCodeFunction != null) {
+        if (equalsFunction != null && hashCodeFunction != null && !delegates(equalsFunction, hashCodeFunction)) {
             val constructorProps = klass.primaryConstructorParameters
                 .filter { it.isPropertyParameter() }
                 .mapNotNull { it.name }
@@ -112,4 +117,12 @@ class EqualsWithHashCodeUseSameFields(config: Config) :
             it.getReferencedName() in classProperties
         }.map { it.getReferencedName() }.toSet()
     }
+
+    private fun delegates(vararg functions: KtNamedFunction): Boolean =
+        functions.any { function ->
+            function.bodyExpression
+                ?.collectDescendantsOfType<KtThisExpression>()
+                .orEmpty()
+                .any { it.parent is KtValueArgument }
+        }
 }
