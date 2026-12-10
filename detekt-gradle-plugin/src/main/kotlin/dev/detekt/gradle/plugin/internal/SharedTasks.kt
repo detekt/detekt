@@ -5,6 +5,7 @@ import dev.detekt.gradle.DetektCreateBaselineTask
 import dev.detekt.gradle.extensions.DetektExtension
 import dev.detekt.gradle.internal.addVariantName
 import dev.detekt.gradle.internal.existingVariantOrBaseFile
+import dev.detekt.gradle.invoke.SourceFragment
 import dev.detekt.gradle.plugin.DetektPlugin
 import org.gradle.api.Project
 import org.gradle.api.file.ConfigurableFileCollection
@@ -56,6 +57,9 @@ internal fun Project.registerJvmCompilationDetektTask(
         detektTask.optIn.convention(siblingTask.flatMap { it.compilerOptions.optIn })
         detektTask.noJdk.convention(siblingTask.flatMap { it.compilerOptions.noJdk })
         detektTask.multiPlatformEnabled.convention(siblingTask.flatMap { it.multiPlatformEnabled })
+        if (target != null) {
+            detektTask.sourceFragments.convention(sourceFragmentsProvider(compilation))
+        }
         if (compilation.name == "main") {
             detektTask.explicitApi.convention(mapExplicitArgMode())
         }
@@ -115,6 +119,9 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
         createBaselineTask.optIn.convention(siblingTask.flatMap { it.compilerOptions.optIn })
         createBaselineTask.noJdk.convention(siblingTask.flatMap { it.compilerOptions.noJdk })
         createBaselineTask.multiPlatformEnabled.convention(siblingTask.flatMap { it.multiPlatformEnabled })
+        if (target != null) {
+            createBaselineTask.sourceFragments.convention(sourceFragmentsProvider(compilation))
+        }
         if (compilation.name == "main") {
             createBaselineTask.explicitApi.convention(mapExplicitArgMode())
         }
@@ -151,3 +158,15 @@ private fun Project.sourceProvider(compilation: KotlinCompilation<*>): Configura
             compilation.allKotlinSourceSets.map { it.kotlin.sourceDirectories }
         }
     )
+
+private fun Project.sourceFragmentsProvider(compilation: KotlinCompilation<*>): Provider<List<SourceFragment>> =
+    provider {
+        val projectDir = layout.projectDirectory.asFile
+        compilation.allKotlinSourceSets.map { sourceSet ->
+            SourceFragment(
+                name = sourceSet.name,
+                sources = sourceSet.kotlin.srcDirs.map { it.relativeToOrSelf(projectDir).invariantSeparatorsPath },
+                refines = sourceSet.dependsOn.map { it.name },
+            )
+        }
+    }
