@@ -349,6 +349,38 @@ class MagicNumberSpec {
             val findings = MagicNumber(TestConfig(IGNORE_NUMBERS to listOf("-0xFF"))).lint(code("-0xFF"))
             assertThat(findings).isEmpty()
         }
+
+        @Test
+        fun `should be reported when there is whitespace after the minus sign`() {
+            assertThat(MagicNumber(Config.empty).lint(code("- 0xFF"))).hasSize(1)
+        }
+
+        @Test
+        fun `should be reported when there is whitespace after the minus sign and a short literal`() {
+            assertThat(MagicNumber(Config.empty).lint(code("- 0x10"))).hasSize(1)
+        }
+
+        @Test
+        fun `should not be reported when it is negative hexadecimal zero`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0x0"))).isEmpty()
+        }
+
+        @Test
+        fun `should not be reported when it is negative binary zero`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0b0"))).isEmpty()
+        }
+
+        @Test
+        fun `should be reported when it is Long MIN_VALUE expressed in hexadecimal`() {
+            val longCode =
+                """
+                    fun check(x: Long): Boolean {
+                        if (x > -0x8000_0000_0000_0000) return true
+                        return false
+                    }
+                """.trimIndent()
+            assertThat(MagicNumber(Config.empty).lint(longCode)).hasSize(1)
+        }
     }
 
     @Nested
