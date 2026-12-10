@@ -62,7 +62,7 @@ class ArrayPrimitive(config: Config) :
                 val returnType = functionCall.signature.returnType
                 return returnType.arrayElementType?.isPrimitive == true
             }
-        } catch (e: InvalidFirElementTypeException) {
+        } catch (ignored: InvalidFirElementTypeException) {
             // #9362: PSI element has no FIR representation (e.g. unresolved types
             // from generated code missing on the analysis classpath).
             false
@@ -95,7 +95,7 @@ class ArrayPrimitive(config: Config) :
             analyze(this) {
                 type.symbol?.classId == StandardClassIds.Array && type.arrayElementType?.isPrimitive == true
             }
-        } catch (e: InvalidFirElementTypeException) {
+        } catch (ignored: InvalidFirElementTypeException) {
             // #9362: see returnsArrayPrimitive.
             false
         } catch (e: KotlinIllegalStateExceptionWithAttachments) {
