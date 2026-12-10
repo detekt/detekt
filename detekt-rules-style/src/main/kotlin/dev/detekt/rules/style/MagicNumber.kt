@@ -165,10 +165,12 @@ class MagicNumber(config: Config) :
 
     private fun parseAsDouble(rawNumber: String): Double {
         val normalizedText = normalizeForParsingAsDouble(rawNumber)
-        return when {
-            normalizedText.startsWith("0x") -> normalizedText.substring(2).toLong(HEX_RADIX).toDouble()
-            normalizedText.startsWith("0b") -> normalizedText.substring(2).toLong(BINARY_RADIX).toDouble()
-            else -> normalizedText.toDouble()
+        val sign = if (normalizedText.startsWith("-")) -1.0 else 1.0
+        val unsignedText = normalizedText.removePrefix("-").removePrefix("+")
+        return sign * when {
+            unsignedText.startsWith("0x") -> unsignedText.substring(2).toLong(HEX_RADIX).toDouble()
+            unsignedText.startsWith("0b") -> unsignedText.substring(2).toLong(BINARY_RADIX).toDouble()
+            else -> unsignedText.toDouble()
         }
     }
 

@@ -325,6 +325,33 @@ class MagicNumberSpec {
     }
 
     @Nested
+    inner class `a negative hexadecimal or binary literal` {
+        private fun code(number: String) =
+            """
+                fun check(x: Int): Boolean {
+                    if (x > $number) return true
+                    return false
+                }
+            """.trimIndent()
+
+        @Test
+        fun `should be reported when it is negative hexadecimal`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0xFF"))).hasSize(1)
+        }
+
+        @Test
+        fun `should be reported when it is negative binary`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0b01001"))).hasSize(1)
+        }
+
+        @Test
+        fun `should not be reported when ignoredNumbers contains the negative literal`() {
+            val findings = MagicNumber(TestConfig(IGNORE_NUMBERS to listOf("-0xFF"))).lint(code("-0xFF"))
+            assertThat(findings).isEmpty()
+        }
+    }
+
+    @Nested
     inner class `an integer literal with underscores` {
         val code = "val myInt = 100_000"
 
