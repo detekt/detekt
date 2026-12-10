@@ -198,7 +198,7 @@ class DetektPlugin : Plugin<Project> {
         internal const val DETEKT_TASK_NAME = "detekt"
         internal const val BASELINE_TASK_NAME = "detektBaseline"
         private const val GENERATE_CONFIG = "detektGenerateConfig"
-        val defaultExcludes = listOf("build/")
+        val defaultExcludes = listOf("build/**")
         val defaultIncludes = listOf("**/*.kt", "**/*.kts")
 
         internal const val DETEKT_ANDROID_DISABLED_PROPERTY = "detekt.android.disabled"

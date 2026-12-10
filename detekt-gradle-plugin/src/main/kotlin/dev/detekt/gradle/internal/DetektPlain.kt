@@ -21,7 +21,7 @@ internal class DetektPlain(private val project: Project) {
             detektTask.baseline.convention(extension.baseline)
             detektTask.setSource(existingInputDirectoriesProvider(project, extension))
             detektTask.setIncludes(DetektPlugin.defaultIncludes)
-            detektTask.setExcludes(DetektPlugin.defaultExcludes)
+            detektTask.setExcludes(DefaultExcludes.from(project))
         }
 
         tasks.matching { it.name == LifecycleBasePlugin.CHECK_TASK_NAME }.configureEach {
@@ -40,4 +40,23 @@ internal class DetektPlain(private val project: Project) {
         project: Project,
         extension: DetektExtension,
     ): Provider<FileCollection> = project.provider { extension.source.filter { it.exists() } }
+}
+
+internal object DefaultExcludes {
+
+    fun from(project: Project): List<String> {
+        val relativePath = project.layout.buildDirectory.orNull?.asFile?.let { buildDirectory ->
+            runCatching { project.projectDir.toPath().relativize(buildDirectory.toPath()) }.getOrNull()
+        }
+        val relative = relativePath
+            ?.takeUnless { it.startsWith("..") }
+            ?.toString()
+            ?.replace('\\', '/')
+            ?.trim('/')
+        return if (relative.isNullOrEmpty()) {
+            if (relativePath != null && relativePath.toString().isEmpty()) listOf("**") else listOf("build/**")
+        } else {
+            listOf("$relative/**")
+        }
+    }
 }
