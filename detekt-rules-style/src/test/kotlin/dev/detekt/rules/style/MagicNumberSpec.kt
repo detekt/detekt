@@ -372,6 +372,8 @@ class MagicNumberSpec {
 
         @Test
         fun `should be reported when it is Long MIN_VALUE expressed in hexadecimal`() {
+            // 0x8000_0000_0000_0000 exceeds Long.MAX_VALUE, so the snippet is not compilable Kotlin.
+            // The rule only parses the literal's text, which still exercises the signed toLong(radix) path.
             val longCode =
                 """
                     fun check(x: Long): Boolean {
@@ -379,7 +381,7 @@ class MagicNumberSpec {
                         return false
                     }
                 """.trimIndent()
-            assertThat(MagicNumber(Config.empty).lint(longCode)).hasSize(1)
+            assertThat(MagicNumber(Config.empty).lint(longCode, compile = false)).hasSize(1)
         }
     }
 
