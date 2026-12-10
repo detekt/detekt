@@ -4,7 +4,10 @@ import dev.detekt.api.Config
 import dev.detekt.test.junit.KotlinCoreEnvironmentTest
 import dev.detekt.test.lintWithContext
 import dev.detekt.test.utils.KotlinEnvironmentContainer
+import dev.detekt.test.utils.compileContentForTest
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatCode
+import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -261,6 +264,68 @@ class ArrayPrimitiveSpec(val env: KotlinEnvironmentContainer) {
         fun isEmptyArrayString() {
             val code = "val a = emptyArray<String>()"
             assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+    }
+
+    @Nested
+    inner class `unresolved types` {
+        @Test
+        fun `does not crash on unresolved type argument`() {
+            val code = """
+                class Example {
+                    fun foo(value: Array<GeneratedMissingType>) {
+                        println(value)
+                    }
+                }
+            """.trimIndent()
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+        }
+
+        @Test
+        fun `does not crash on unresolved return type`() {
+            val code = """
+                fun foo(): Array<GeneratedMissingType> {
+                    TODO()
+                }
+            """.trimIndent()
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+        }
+
+        @Test
+        fun `does not crash on unresolved property type`() {
+            val code = "val foo: Array<GeneratedMissingType> = TODO()"
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+        }
+
+        @Test
+        fun `does not crash on unresolved bare type`() {
+            val code = "fun foo(value: GeneratedMissingType) {}"
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+        }
+
+        @Test
+        fun `does not crash on unresolved explicit type argument in call`() {
+            val code = "fun foo() { arrayOf<GeneratedMissingType>() }"
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+        }
+
+        @Test
+        fun `does not crash when PSI element has no FIR element - type reference`() {
+            // #9362: compileContentForTest creates PSI without a FIR session, so
+            // analyze { type } throws InvalidFirElementTypeException
+            // ("unexpected element of type: no element found").
+            val ktFile = compileContentForTest("fun foo(x: Array<Int>) {}")
+            assertThatCode {
+                subject.visitFile(ktFile, LanguageVersionSettingsImpl.DEFAULT)
+            }.doesNotThrowAnyException()
+        }
+
+        @Test
+        fun `does not crash when PSI element has no FIR element - call expression`() {
+            val ktFile = compileContentForTest("fun foo() { arrayOf(1) }")
+            assertThatCode {
+                subject.visitFile(ktFile, LanguageVersionSettingsImpl.DEFAULT)
+            }.doesNotThrowAnyException()
         }
     }
 }
