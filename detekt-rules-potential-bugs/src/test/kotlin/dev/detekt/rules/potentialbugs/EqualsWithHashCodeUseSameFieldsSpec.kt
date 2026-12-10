@@ -121,4 +121,51 @@ class EqualsWithHashCodeUseSameFieldsSpec {
             assertThat(findings[0].message).contains("age")
         }
     }
+
+    @Nested
+    inner class `delegation to another function` {
+
+        @Test
+        fun `does not report when equals delegates to a function receiving this`() {
+            val code = """
+                class Key(val id: Int) {
+                    override fun equals(other: Any?) = other is Key && sameKey(this, other)
+
+                    override fun hashCode() = id.hashCode()
+                }
+
+                private fun sameKey(a: Key, b: Key) = a.id == b.id
+            """.trimIndent()
+            assertThat(subject.lint(code)).isEmpty()
+        }
+
+        @Test
+        fun `does not report when hashCode delegates to a function receiving this`() {
+            val code = """
+                class Key(val id: Int) {
+                    override fun equals(other: Any?) = other is Key && id == other.id
+
+                    override fun hashCode() = computeHash(this)
+                }
+
+                private fun computeHash(key: Key) = key.id.hashCode()
+            """.trimIndent()
+            assertThat(subject.lint(code)).isEmpty()
+        }
+
+        @Test
+        fun `still reports a mismatch when this is only used in an identity check`() {
+            val code = """
+                class Key(val id: Int, val name: String) {
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) return true
+                        return other is Key && id == other.id && name == other.name
+                    }
+
+                    override fun hashCode() = id.hashCode()
+                }
+            """.trimIndent()
+            assertThat(subject.lint(code)).hasSize(1)
+        }
+    }
 }
