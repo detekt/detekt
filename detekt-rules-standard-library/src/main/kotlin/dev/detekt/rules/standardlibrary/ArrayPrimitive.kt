@@ -9,7 +9,6 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.resolution.singleFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.types.symbol
-import org.jetbrains.kotlin.analysis.low.level.api.fir.api.InvalidFirElementTypeException
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -62,19 +61,14 @@ class ArrayPrimitive(config: Config) :
                 val returnType = functionCall.signature.returnType
                 return returnType.arrayElementType?.isPrimitive == true
             }
-        } catch (ignored: InvalidFirElementTypeException) {
-            // #9362: PSI element has no FIR representation (e.g. unresolved types
-            // from generated code missing on the analysis classpath).
-            false
+        } catch (e: KotlinIllegalArgumentExceptionWithAttachments) {
+            // #9362: see isSkippableFirException.
+            if (e.isSkippableFirException()) false else throw e
         } catch (e: KotlinIllegalStateExceptionWithAttachments) {
             // Kotlin 2.4.10: same missing-FIR-element situation surfaces as
             // "Modules are inconsistent" from low-level FIR building instead
             // of InvalidFirElementTypeException. Skip like unresolved types.
             if (e.message?.contains("Modules are inconsistent") == true) false else throw e
-        } catch (e: KotlinIllegalArgumentExceptionWithAttachments) {
-            // Kotlin 2.4.10: PSI without FIR session can also surface as
-            // "findFirCompiledSymbol only works on compiled declarations".
-            if (e.message?.contains("findFirCompiledSymbol") == true) false else throw e
         }
 
     override fun visitNamedDeclaration(declaration: KtNamedDeclaration) {
@@ -95,16 +89,29 @@ class ArrayPrimitive(config: Config) :
             analyze(this) {
                 type.symbol?.classId == StandardClassIds.Array && type.arrayElementType?.isPrimitive == true
             }
-        } catch (ignored: InvalidFirElementTypeException) {
-            // #9362: see returnsArrayPrimitive.
-            false
+        } catch (e: KotlinIllegalArgumentExceptionWithAttachments) {
+            // #9362: see isSkippableFirException.
+            if (e.isSkippableFirException()) false else throw e
         } catch (e: KotlinIllegalStateExceptionWithAttachments) {
             if (e.message?.contains("Modules are inconsistent") == true) false else throw e
-        } catch (e: KotlinIllegalArgumentExceptionWithAttachments) {
-            if (e.message?.contains("findFirCompiledSymbol") == true) false else throw e
         }
 
+    // #9362: InvalidFirElementTypeException signals a PSI element with no FIR
+    // representation (e.g. unresolved types from generated code missing on the
+    // analysis classpath) and is skipped like unresolved types. It extends
+    // KotlinIllegalArgumentExceptionWithAttachments but lives in the low-level
+    // FIR API shadow jar, which is not on the rules classpath, so it is matched
+    // by class name instead of being caught directly: a direct catch makes class
+    // verification of this rule fail with NoClassDefFoundError wherever the
+    // low-level API is absent (detekt#9969). Kotlin 2.4.10 surfaces the same
+    // situation as "findFirCompiledSymbol only works on compiled declarations".
+    private fun KotlinIllegalArgumentExceptionWithAttachments.isSkippableFirException(): Boolean =
+        javaClass.name == INVALID_FIR_EXCEPTION_NAME ||
+            message?.contains("findFirCompiledSymbol") == true
+
     companion object {
+        private const val INVALID_FIR_EXCEPTION_NAME =
+            "org.jetbrains.kotlin.analysis.low.level.api.fir.api.InvalidFirElementTypeException"
         private val factoryMethodFqNames = listOf(
             CallableId(BASE_KOTLIN_PACKAGE, Name.identifier("arrayOf")),
             CallableId(BASE_KOTLIN_PACKAGE, Name.identifier("emptyArray"))
