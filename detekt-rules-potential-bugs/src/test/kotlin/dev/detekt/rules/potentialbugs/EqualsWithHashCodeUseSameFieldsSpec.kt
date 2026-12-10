@@ -168,4 +168,30 @@ class EqualsWithHashCodeUseSameFieldsSpec {
             assertThat(subject.lint(code)).hasSize(1)
         }
     }
+
+    @Nested
+    inner class `incomplete or abstract overrides` {
+
+        @Test
+        fun `does not report when only equals is overridden`() {
+            val code = """
+                class Key(val id: Int) {
+                    override fun equals(other: Any?) = other is Key && id == other.id
+                }
+            """.trimIndent()
+            assertThat(subject.lint(code)).isEmpty()
+        }
+
+        @Test
+        fun `does not report abstract equals and hashCode without a body`() {
+            val code = """
+                abstract class Key(val id: Int) {
+                    abstract override fun equals(other: Any?): Boolean
+
+                    abstract override fun hashCode(): Int
+                }
+            """.trimIndent()
+            assertThat(subject.lint(code)).isEmpty()
+        }
+    }
 }
