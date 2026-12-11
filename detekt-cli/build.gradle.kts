@@ -15,7 +15,6 @@ val pluginsJarFiles = configurations.resolvable("pluginsJarFiles") {
     isTransitive = false
 }
 
-@Suppress("MagicNumber")
 dependencies {
     implementation(libs.clikt.core)
     implementation(projects.detektApi)
@@ -35,17 +34,9 @@ dependencies {
 
     testImplementation(projects.detektTestUtils)
     testImplementation(libs.assertj.core)
-    testRuntimeOnly(projects.detektRulesKtlintWrapper) {
-        attributes {
-            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
-        }
-    }
+    testRuntimeOnly(projects.detektRulesKtlintWrapper)
 
-    pluginsJar(projects.detektRulesKtlintWrapper) {
-        attributes {
-            attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
-        }
-    }
+    pluginsJar(projects.detektRulesKtlintWrapper)
     pluginsJar(projects.detektRulesLibraries)
     pluginsJar(projects.detektRulesRuleauthors)
 }
