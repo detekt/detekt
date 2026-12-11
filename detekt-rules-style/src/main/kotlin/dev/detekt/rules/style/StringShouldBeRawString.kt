@@ -10,6 +10,7 @@ import dev.detekt.api.config
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtElement
+import org.jetbrains.kotlin.psi.KtEscapeStringTemplateEntry
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtPsiUtil
@@ -95,9 +96,12 @@ class StringShouldBeRawString(config: Config) : Rule(config, "The string can be 
             expressionParent !is KtBinaryExpression ||
             (rootElement != null && expression.isPivotElementInTheTree(rootElement))
         ) {
-            val stringSeqToProcess = rootElement?.getStringSequenceExcludingRawString() ?: sequenceOf("")
-            val hasNoViolations = stringSeqToProcess.flatMap { stringTemplateExpressionText ->
-                REGEX_FOR_ESCAPE_CHARS.findAll(stringTemplateExpressionText).filter {
+            val stringsToProcess = rootElement?.getStringSequenceExcludingRawString()?.toList().orEmpty()
+            if (stringsToProcess.any { it.containsNonRawStringEscape() }) {
+                return
+            }
+            val hasNoViolations = stringsToProcess.asSequence().flatMap { stringTemplateExpression ->
+                REGEX_FOR_ESCAPE_CHARS.findAll(stringTemplateExpression.text).filter {
                     it.value !in ignoredCharacters
                 }
             }.drop(maxEscapedCharacterCount).none()
@@ -112,6 +116,11 @@ class StringShouldBeRawString(config: Config) : Rule(config, "The string can be 
         }
     }
 
+    private fun KtStringTemplateExpression.containsNonRawStringEscape(): Boolean =
+        entries.filterIsInstance<KtEscapeStringTemplateEntry>().any {
+            it.text !in RAW_STRING_EXPRESSIBLE_ESCAPES
+        }
+
     private fun KtStringTemplateExpression.isPivotElementInTheTree(rootElement: KtElement): Boolean {
         val leftMostElementOfLeftSubtree = rootElement.leftMostElementOfLeftSubtree
         return this == if (leftMostElementOfLeftSubtree is KtStringTemplateExpression) {
@@ -121,7 +130,7 @@ class StringShouldBeRawString(config: Config) : Rule(config, "The string can be 
         }
     }
 
-    private fun KtElement.getStringSequenceExcludingRawString(): Sequence<String> {
+    private fun KtElement.getStringSequenceExcludingRawString(): Sequence<KtStringTemplateExpression> {
         fun KtElement.getStringSequence(): Sequence<KtStringTemplateExpression> =
             sequence {
                 if (this@getStringSequence is KtStringTemplateExpression) {
@@ -137,8 +146,6 @@ class StringShouldBeRawString(config: Config) : Rule(config, "The string can be 
             }
         return this.getStringSequence().filter {
             it.isSingleQuoted()
-        }.map {
-            it.text
         }
     }
 
@@ -155,6 +162,7 @@ class StringShouldBeRawString(config: Config) : Rule(config, "The string can be 
 
     companion object {
         private val REGEX_FOR_ESCAPE_CHARS = """\\[t"\\n]""".toRegex()
+        private val RAW_STRING_EXPRESSIBLE_ESCAPES = setOf("\\n", "\\t", "\\\"", "\\\\", "\\$", "\\'")
         private val listOfAllowedMethod = listOf(
             "replaceIndent",
             "prependIndent",
