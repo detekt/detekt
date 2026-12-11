@@ -66,7 +66,7 @@ class RedundantExplicitOperatorCall(config: Config) :
         val call = expression.selectorExpression as? KtCallExpression ?: return
         val name = call.calleeExpression?.text ?: return
         val operator = SUPPORTED_OPERATORS[name] ?: return
-        if (name in operators && expression.isExplicitOperatorCall(call, operator)) {
+        if (name in operators && expression.isExplicitOperatorCall(call, name, operator)) {
             report(
                 Finding(
                     Entity.from(expression),
@@ -78,12 +78,13 @@ class RedundantExplicitOperatorCall(config: Config) :
 
     private fun KtDotQualifiedExpression.isExplicitOperatorCall(
         call: KtCallExpression,
+        name: String,
         operator: SupportedOperator,
     ): Boolean =
         receiverExpression !is KtSuperExpression &&
             call.hasPlainArguments(operator.argumentCount) &&
             !isFollowedByAnotherCall() &&
-            analyze(call) { call.isOperatorCall(operator.argumentCount) }
+            analyze(call) { call.isOperatorCall(name, operator.argumentCount) }
 
     private fun KtCallExpression.hasPlainArguments(expectedCount: Int): Boolean =
         valueArguments.size == expectedCount &&
@@ -97,9 +98,13 @@ class RedundantExplicitOperatorCall(config: Config) :
 
     @OptIn(KaContextParameterApi::class)
     context(_: KaSession)
-    private fun KtCallExpression.isOperatorCall(expectedCount: Int): Boolean {
+    private fun KtCallExpression.isOperatorCall(name: String, expectedCount: Int): Boolean {
         val function = resolveToCall()?.singleFunctionCallOrNull()?.symbol as? KaNamedFunctionSymbol
-        return function != null && function.isOperator && function.valueParameters.size == expectedCount
+        // Calling a property (`val plus: (Int) -> Int`) resolves to `invoke`, which is an operator too.
+        return function != null &&
+            function.isOperator &&
+            function.name.asString() == name &&
+            function.valueParameters.size == expectedCount
     }
 
     private data class SupportedOperator(val symbol: String, val argumentCount: Int)
