@@ -40,7 +40,7 @@ class AutoCorrectLevelSpec {
             )
         )
 
-        val (file, findings) = runRule(config)
+        val [file, findings] = runRule(config)
 
         assertThat(findings).isNotEmpty()
         if (wasFormatted) {
@@ -74,7 +74,7 @@ private fun runRule(config: Config): Pair<KtFile, List<Finding>> {
 
     val ruleSet = loadRuleSet<KtlintWrapperProvider>()
     val rules = ruleSet.rules
-        .map { (ruleName, provider) -> provider(config.subConfig(ruleSet.id.value).subConfig(ruleName.value)) }
+        .map { [ruleName, provider] -> provider(config.subConfig(ruleSet.id.value).subConfig(ruleName.value)) }
         .filter { it.config.valueOrDefault("active", false) }
     return testFile to rules.flatMap { it.lint(testFile) }
 }

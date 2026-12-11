@@ -21,7 +21,7 @@ class AnnotationExcluderSpec(val analysisApiEngine: KotlinAnalysisApiEngine) {
     )
     @CsvFileSource(resources = ["/annotation_excluder.csv"])
     fun `all cases`(exclusion: String, annotation: String, shouldExclude: Boolean) {
-        val (file, ktAnnotation) = analysisApiEngine.createKtFile(annotation, enableAnalysisApi = false)
+        val [file, ktAnnotation] = analysisApiEngine.createKtFile(annotation, enableAnalysisApi = false)
         val excluder = AnnotationExcluder(file, listOf(exclusion.toRegex()), false)
 
         assertThat(excluder.shouldExclude(listOf(ktAnnotation))).isEqualTo(shouldExclude)
@@ -32,7 +32,7 @@ class AnnotationExcluderSpec(val analysisApiEngine: KotlinAnalysisApiEngine) {
     )
     @CsvFileSource(resources = ["/annotation_excluder.csv"])
     fun `all cases - AnalysisAPI`(exclusion: String, annotation: String, shouldExclude: Boolean) {
-        val (file, ktAnnotation) = analysisApiEngine.createKtFile(annotation, enableAnalysisApi = true)
+        val [file, ktAnnotation] = analysisApiEngine.createKtFile(annotation, enableAnalysisApi = true)
         val excluder = AnnotationExcluder(file, listOf(exclusion.toRegex()), true)
 
         assertThat(excluder.shouldExclude(listOf(ktAnnotation))).isEqualTo(shouldExclude)
@@ -42,7 +42,7 @@ class AnnotationExcluderSpec(val analysisApiEngine: KotlinAnalysisApiEngine) {
     inner class `special cases` {
         @Test
         fun `should not exclude when the annotation was not found`() {
-            val (file, ktAnnotation) = analysisApiEngine.createKtFile("@Component", enableAnalysisApi = false)
+            val [file, ktAnnotation] = analysisApiEngine.createKtFile("@Component", enableAnalysisApi = false)
             val excluder = AnnotationExcluder(file, listOf("SinceKotlin".toRegex()), false)
 
             assertThat(excluder.shouldExclude(listOf(ktAnnotation))).isFalse()
@@ -50,7 +50,7 @@ class AnnotationExcluderSpec(val analysisApiEngine: KotlinAnalysisApiEngine) {
 
         @Test
         fun `should not exclude when no annotations should be excluded`() {
-            val (file, ktAnnotation) = analysisApiEngine.createKtFile("@Component", enableAnalysisApi = false)
+            val [file, ktAnnotation] = analysisApiEngine.createKtFile("@Component", enableAnalysisApi = false)
             val excluder = AnnotationExcluder(file, emptyList(), false)
 
             assertThat(excluder.shouldExclude(listOf(ktAnnotation))).isFalse()
@@ -58,7 +58,7 @@ class AnnotationExcluderSpec(val analysisApiEngine: KotlinAnalysisApiEngine) {
 
         @Test
         fun `should also exclude an annotation that is not imported`() {
-            val (file, ktAnnotation) = analysisApiEngine.createKtFile("@SinceKotlin", enableAnalysisApi = false)
+            val [file, ktAnnotation] = analysisApiEngine.createKtFile("@SinceKotlin", enableAnalysisApi = false)
             val excluder = AnnotationExcluder(file, listOf("SinceKotlin".toRegex()), false)
 
             assertThat(excluder.shouldExclude(listOf(ktAnnotation))).isTrue()
@@ -73,7 +73,7 @@ class AnnotationExcluderSpec(val analysisApiEngine: KotlinAnalysisApiEngine) {
 
             @Test
             fun `incorrect without Analysis API`() {
-                val (file, ktAnnotation) = analysisApiEngine.createKtFile("@Deprecated", enableAnalysisApi = false)
+                val [file, ktAnnotation] = analysisApiEngine.createKtFile("@Deprecated", enableAnalysisApi = false)
                 val excluder = AnnotationExcluder(file, listOf("foo\\.Deprecated".toRegex()), false)
 
                 assertThat(excluder.shouldExclude(listOf(ktAnnotation))).isTrue()
@@ -81,7 +81,7 @@ class AnnotationExcluderSpec(val analysisApiEngine: KotlinAnalysisApiEngine) {
 
             @Test
             fun `correct with Analysis API`() {
-                val (file, ktAnnotation) = analysisApiEngine.createKtFile("@Deprecated(\"\")", enableAnalysisApi = true)
+                val [file, ktAnnotation] = analysisApiEngine.createKtFile("@Deprecated(\"\")", enableAnalysisApi = true)
                 val excluder = AnnotationExcluder(file, listOf("foo\\.Deprecated".toRegex()), true)
 
                 assertThat(excluder.shouldExclude(listOf(ktAnnotation))).isFalse()
