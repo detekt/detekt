@@ -194,4 +194,37 @@ class EqualsWithHashCodeUseSameFieldsSpec {
             assertThat(subject.lint(code)).isEmpty()
         }
     }
+
+    @Nested
+    inner class `other mismatch cases` {
+
+        @Test
+        fun `reports when each method uses a field that the other one ignores`() {
+            val code = """
+                class Person(val name: String, val age: Int) {
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) return true
+                        return other is Person && name == other.name
+                    }
+
+                    override fun hashCode(): Int = age.hashCode()
+                }
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).hasSize(1)
+            assertThat(findings[0].message).contains("do not match")
+        }
+
+        @Test
+        fun `does not report a class without properties`() {
+            val code = """
+                class Empty {
+                    override fun equals(other: Any?) = other is Empty
+
+                    override fun hashCode() = 0
+                }
+            """.trimIndent()
+            assertThat(subject.lint(code)).isEmpty()
+        }
+    }
 }
