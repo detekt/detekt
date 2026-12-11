@@ -67,6 +67,8 @@ kotlin {
             // Only enable progressive mode in non-DGP modules. DGP doesn't compile with latest language version so
             // progressive mode is not appropriate.
             progressiveMode = true
+
+            freeCompilerArgs.add("-Xstrict-equality-for-structural-classes")
         }
     }
 }
