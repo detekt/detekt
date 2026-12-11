@@ -54,6 +54,18 @@ class RedundantExplicitOperatorCallSpec(val env: KotlinEnvironmentContainer) {
     }
 
     @Test
+    fun `reports explicit call of an extension operator function`() {
+        val code = """
+            class Money(val amount: Int)
+
+            operator fun Money.plus(other: Money) = Money(amount + other.amount)
+
+            fun f(a: Money, b: Money) = a.plus(b)
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).hasSize(1)
+    }
+
+    @Test
     fun `does not report operator form`() {
         val code = """
             fun f(flag: Boolean, a: Int, b: Int) {
@@ -232,6 +244,31 @@ class RedundantExplicitOperatorCallSpec(val env: KotlinEnvironmentContainer) {
             class Derived : Base() {
                 fun f() = super.not()
             }
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report call of a property with a function type`() {
+        val code = """
+            class A(val plus: (Int) -> Int, val not: () -> Boolean)
+
+            fun f(a: A) = a.plus(1)
+            fun g(a: A) = a.not()
+        """.trimIndent()
+        assertThat(subject.lintWithContext(env, code)).isEmpty()
+    }
+
+    @Test
+    fun `does not report call of a property whose type has an invoke operator`() {
+        val code = """
+            class Subtract {
+                operator fun invoke(value: Int): Int = value
+            }
+
+            class A(val minus: Subtract)
+
+            fun f(a: A) = a.minus(1)
         """.trimIndent()
         assertThat(subject.lintWithContext(env, code)).isEmpty()
     }
