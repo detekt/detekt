@@ -76,6 +76,10 @@ const config = {
             to: "/docs/next/introduction/migration",
             from: "/docs/2.0.0-alpha.7/introduction/migration",
           },
+          {
+            to: "/docs/next/introduction/migration",
+            from: "/docs/2.0.0-alpha.8/introduction/migration",
+          },
           { to: "/changelog-rc", from: "/docs/introduction/changelog-rc" },
           { to: "/changelog", from: "/changelog.html" },
           { to: "/changelog-rc", from: "/changelog-rc.html" },

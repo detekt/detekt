@@ -1,0 +1,48 @@
+---
+title: "Memory Requirements"
+keywords: [detekt, memory, heap, outofmemory, oom]
+sidebar:
+permalink: memory.html
+folder: gettingstarted
+summary:
+sidebar_position: 7
+---
+
+## Why detekt may need more memory
+
+Since 2.0.0, detekt analyzes code with the Kotlin Analysis API. Every analysis run sets up an
+Analysis API session for the analyzed source sets, including the JDK and the classpath dependencies,
+and keeps frontend caches in memory. Projects with a large classpath may therefore need to give
+detekt more memory than in 1.x.
+
+If detekt fails with an `OutOfMemoryError`, increase the memory of the JVM that runs detekt.
+Memory issues in the Kotlin frontend are tracked upstream in
+[KT-78451](https://youtrack.jetbrains.com/issue/KT-78451).
+
+For reference, detekt's own build grants itself a 2 GB heap via `org.gradle.jvmargs`
+(see the `gradle.properties` file in this repository).
+
+## Command line client
+
+The `detekt-cli` start scripts read JVM options from the `DETEKT_CLI_OPTS` or `JAVA_OPTS`
+environment variables:
+
+```sh
+DETEKT_CLI_OPTS="-Xmx4g" ./detekt-cli --input .
+```
+
+Note that running with `--parallel` analyzes source files concurrently and increases memory usage.
+
+## Gradle
+
+By default, detekt tasks of the Gradle plugin run inside the Gradle daemon. Give the daemon more
+memory in `gradle.properties`:
+
+```properties
+org.gradle.jvmargs=-Xmx4g
+```
+
+With `detekt.use.worker.api=true` (see
+[Options for detekt Gradle properties](gradle.mdx#options-for-detekt-gradle-properties)), detekt
+tasks run in a separate worker process. The memory of this process is not configurable through the
+detekt extension.
