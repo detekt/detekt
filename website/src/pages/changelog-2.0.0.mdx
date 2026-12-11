@@ -12,6 +12,46 @@ Detekt 2.0.0 is still in alpha. While it's stable enough to use in your projects
 
 :::
 
+## 2.0.0-alpha.8 - 2026-12-11
+
+This is an alpha release of Detekt 2.0.0. It's built against Kotlin 2.5.0, Gradle 9.9.4, AGP 9.5.3 and is tested against JDK 25.
+
+### Notable Changes
+
+- detekt now uses the official Kotlin Analysis API dependencies and analyzes code with Kotlin 2.5.0 - [#9888](https://github.com/detekt/detekt/pull/9888)
+- `detekt-rules-ktlint-wrapper` now uses the new ktlint major version `2.0.0` - [#9708](https://github.com/detekt/detekt/pull/9708)
+- New rule: `RedundantExplicitOperatorCall` - [#9953](https://github.com/detekt/detekt/pull/9953)
+
+### Breaking Changes
+
+- Custom rules need to be reviewed and may need updates for Analysis API 2.5.0, where many declarations moved to new packages. For example, `org.jetbrains.kotlin.analysis.api.analyze` is now `org.jetbrains.kotlin.analysis.api.session.analyze`. `detekt-api` also no longer exposes `kotlin-compiler` as a dependency, and exposes the Analysis API artifacts instead - [#9888](https://github.com/detekt/detekt/pull/9888)
+- The `detekt-kotlin-analysis-api` and `detekt-kotlin-analysis-api-standalone` artifacts are no longer published, as the official Analysis API artifacts replace them - [#9964](https://github.com/detekt/detekt/pull/9964)
+
+### Changelog
+
+- Recognize stdlib calls that throw NoSuchElementException - [#9954](https://github.com/detekt/detekt/pull/9954)
+- Fix OutdatedDocumentation flagging @param on internal/private primary constructors - [#9943](https://github.com/detekt/detekt/pull/9943)
+- Populate the help property of SARIF reportingDescriptors - [#9936](https://github.com/detekt/detekt/pull/9936)
+- Fix UnusedImport false positive for Java static members imported via subclass - [#9934](https://github.com/detekt/detekt/pull/9934)
+- docs: Document memory requirements of the Analysis API - [#9932](https://github.com/detekt/detekt/pull/9932)
+- Report the exception type when analysis of a file fails - [#9931](https://github.com/detekt/detekt/pull/9931)
+- fix(metrics): exclude KDoc from line counts - [#9924](https://github.com/detekt/detekt/pull/9924)
+- Collect Android compiled classes using ScopedArtifacts - [#9911](https://github.com/detekt/detekt/pull/9911)
+- Don't resolve types for findings reported on a copy of the file - [#9879](https://github.com/detekt/detekt/pull/9879)
+- Treat androidHostTest and webTest as test folders - [#9876](https://github.com/detekt/detekt/pull/9876)
+
+### Dependency Updates
+
+- Update Gradle to v9.9.4 - [#9974](https://github.com/detekt/detekt/pull/9974)
+- Update plugin org.jetbrains.kotlin.jvm to v2.5.0 - [#9944](https://github.com/detekt/detekt/pull/9944)
+- Update dependency com.github.ajalt.clikt:clikt-core to v5.2.1 - [#9899](https://github.com/detekt/detekt/pull/9899)
+
+### Contributors
+
+We would like to thank the following contributors that made this release possible: [@3flex](https://github.com/3flex), [@BraisGabin](https://github.com/BraisGabin), [@FletchMcKee](https://github.com/FletchMcKee), [@Inf1mum](https://github.com/Inf1mum), [@Verlintas](https://github.com/Verlintas), [@guilhermeparracha](https://github.com/guilhermeparracha), [@sahuadarsh0](https://github.com/sahuadarsh0), [@yamamoto7](https://github.com/yamamoto7), [@yuyuyuyuyu-dev](https://github.com/yuyuyuyuyu-dev)
+
+See all issues at: [2.0.0](https://github.com/detekt/detekt/milestone/42)
+
 ## 2.0.0-alpha.7 - 2026-11-29
 
 This is an alpha release of Detekt 2.0.0. It's built against Kotlin 2.4.10 (Kotlin Gradle Plugin 2.4.21), Gradle 9.9.3, AGP 9.5.3 and is tested against JDK 25.
