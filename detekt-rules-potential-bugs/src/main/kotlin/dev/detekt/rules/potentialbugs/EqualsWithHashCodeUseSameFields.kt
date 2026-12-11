@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtThisExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
+import org.jetbrains.kotlin.psi.psiUtil.anyDescendantOfType
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.isPropertyParameter
 
@@ -68,39 +69,24 @@ class EqualsWithHashCodeUseSameFields(config: Config) :
         val equalsFunction = functions.firstOrNull { it.isEqualsFunction() }
         val hashCodeFunction = functions.firstOrNull { it.isHashCodeFunction() }
 
-        if (equalsFunction != null && hashCodeFunction != null && !delegates(equalsFunction, hashCodeFunction)) {
+        if (equalsFunction != null && hashCodeFunction != null) {
             val constructorProps = klass.primaryConstructorParameters
                 .filter { it.isPropertyParameter() }
                 .mapNotNull { it.name }
             val memberProps = klass.getProperties().mapNotNull { it.name }
             val classPropertyNames = (constructorProps + memberProps).toSet()
 
-            if (classPropertyNames.isNotEmpty()) {
+            if (classPropertyNames.isNotEmpty() &&
+                !equalsFunction.isDelegating() &&
+                !hashCodeFunction.isDelegating()
+            ) {
                 val equalsFields = extractReferencedFields(equalsFunction, classPropertyNames)
                 val hashCodeFields = extractReferencedFields(hashCodeFunction, classPropertyNames)
 
                 val missingInHashCode = equalsFields - hashCodeFields
                 val missingInEquals = hashCodeFields - equalsFields
 
-                val message = when {
-                    missingInEquals.isNotEmpty() && (!allowHashCodeSubset && missingInHashCode.isNotEmpty()) -> {
-                        "Properties used in equals() and hashCode() do not match. " +
-                            "Missing in hashCode(): ${missingInHashCode.sorted().joinToString(", ")}; " +
-                            "missing in equals(): ${missingInEquals.sorted().joinToString(", ")}."
-                    }
-
-                    missingInEquals.isNotEmpty() -> {
-                        "Properties used in hashCode() are missing in equals(): " +
-                            "${missingInEquals.sorted().joinToString(", ")}."
-                    }
-
-                    !allowHashCodeSubset && missingInHashCode.isNotEmpty() -> {
-                        "Properties used in equals() are missing in hashCode(): " +
-                            "${missingInHashCode.sorted().joinToString(", ")}."
-                    }
-
-                    else -> null
-                }
+                val message = mismatchMessage(missingInHashCode, missingInEquals)
 
                 if (message != null) {
                     report(Finding(Entity.atName(klass), message))
@@ -118,11 +104,27 @@ class EqualsWithHashCodeUseSameFields(config: Config) :
         }.map { it.getReferencedName() }.toSet()
     }
 
-    private fun delegates(vararg functions: KtNamedFunction): Boolean =
-        functions.any { function ->
-            function.bodyExpression
-                ?.collectDescendantsOfType<KtThisExpression>()
-                .orEmpty()
-                .any { it.parent is KtValueArgument }
+    private fun mismatchMessage(missingInHashCode: Set<String>, missingInEquals: Set<String>): String? =
+        when {
+            missingInEquals.isNotEmpty() && (!allowHashCodeSubset && missingInHashCode.isNotEmpty()) -> {
+                "Properties used in equals() and hashCode() do not match. " +
+                    "Missing in hashCode(): ${missingInHashCode.sorted().joinToString(", ")}; " +
+                    "missing in equals(): ${missingInEquals.sorted().joinToString(", ")}."
+            }
+
+            missingInEquals.isNotEmpty() -> {
+                "Properties used in hashCode() are missing in equals(): " +
+                    "${missingInEquals.sorted().joinToString(", ")}."
+            }
+
+            !allowHashCodeSubset && missingInHashCode.isNotEmpty() -> {
+                "Properties used in equals() are missing in hashCode(): " +
+                    "${missingInHashCode.sorted().joinToString(", ")}."
+            }
+
+            else -> null
         }
+
+    private fun KtNamedFunction.isDelegating(): Boolean =
+        bodyExpression?.anyDescendantOfType<KtThisExpression> { it.parent is KtValueArgument } == true
 }
