@@ -82,6 +82,71 @@ class DetektPlainSpec {
         }
     }
 
+    @Nested
+    inner class `When maxHeapSize is set on the extension and on the detekt task` {
+        val gradleRunner = DslGradleRunner(
+            projectLayout = ProjectLayout(numberOfSourceFilesInRootPerSourceDir = 1),
+            buildFileName = "build.gradle.kts",
+            projectScript = {
+                apply<KotlinPluginWrapper>() // org.jetbrains.kotlin.jvm
+                apply<DetektPlugin>()
+
+                repositories {
+                    mavenCentral()
+                }
+
+                configure<DetektExtension> {
+                    maxHeapSize.set("2g")
+                }
+
+                tasks.named("detekt", Detekt::class.java) {
+                    it.maxHeapSize.set("3g")
+                }
+            },
+        ).also { it.setupProject() }
+
+        @Test
+        fun `uses the extension's value for the other detekt and baseline tasks`() {
+            val project = gradleRunner.buildProject()
+
+            assertThat((project.tasks.getByPath("detektMain") as Detekt).maxHeapSize.get()).isEqualTo("2g")
+            assertThat((project.tasks.getByPath("detektBaseline") as DetektCreateBaselineTask).maxHeapSize.get())
+                .isEqualTo("2g")
+        }
+
+        @Test
+        fun `uses the task's own value over the extension's`() {
+            val project = gradleRunner.buildProject()
+
+            assertThat((project.tasks.getByPath("detekt") as Detekt).maxHeapSize.get()).isEqualTo("3g")
+        }
+    }
+
+    @Nested
+    inner class `When maxHeapSize is not set` {
+        val gradleRunner = DslGradleRunner(
+            projectLayout = ProjectLayout(numberOfSourceFilesInRootPerSourceDir = 1),
+            buildFileName = "build.gradle.kts",
+            projectScript = {
+                apply<KotlinPluginWrapper>() // org.jetbrains.kotlin.jvm
+                apply<DetektPlugin>()
+
+                repositories {
+                    mavenCentral()
+                }
+            },
+        ).also { it.setupProject() }
+
+        @Test
+        fun `leaves it absent on the detekt and baseline tasks`() {
+            val project = gradleRunner.buildProject()
+
+            assertThat((project.tasks.getByPath("detekt") as Detekt).maxHeapSize.isPresent).isFalse()
+            assertThat((project.tasks.getByPath("detektBaseline") as DetektCreateBaselineTask).maxHeapSize.isPresent)
+                .isFalse()
+        }
+    }
+
     @Test
     fun `resolves kotlin version from manifest`() {
         val version = getSupportedKotlinVersion()

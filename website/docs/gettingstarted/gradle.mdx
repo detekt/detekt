@@ -196,6 +196,12 @@ detekt {
     // Can lead to speedups in larger projects. `false` by default.
     parallel = false
     
+    // Maximum heap size requested for the worker processes that run analysis and baseline
+    // creation, such as "2g". Only applies when the Worker API is enabled with the
+    // `detekt.use.worker.api` Gradle property. Defaults to Gradle's default heap size for
+    // worker processes.
+    maxHeapSize = "2g"
+    
     // Define the detekt configuration(s) you want to use. 
     // Defaults to the default detekt configuration.
     config.setFrom("path/to/config.yml")
@@ -256,6 +262,12 @@ detekt {
     // Builds the AST in parallel. Rules are always executed in parallel. 
     // Can lead to speedups in larger projects. `false` by default.
     parallel = false
+    
+    // Maximum heap size requested for the worker processes that run analysis and baseline
+    // creation, such as "2g". Only applies when the Worker API is enabled with the
+    // `detekt.use.worker.api` Gradle property. Defaults to Gradle's default heap size for
+    // worker processes.
+    maxHeapSize = "2g"
     
     // Define the detekt configuration(s) you want to use. 
     // Defaults to the default detekt configuration.
