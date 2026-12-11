@@ -23,13 +23,13 @@ import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtReturnExpression
+import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getQualifiedExpressionForReceiver
 import org.jetbrains.kotlin.psi.psiUtil.getQualifiedExpressionForSelectorOrThis
 import org.jetbrains.kotlin.psi.psiUtil.siblings
 import org.jetbrains.kotlin.psi.unpackFunctionLiteral
 import org.jetbrains.kotlin.resolution.KtResolvableCall
-import org.jetbrains.kotlin.resolve.calls.util.getCalleeExpressionIfAny
 
 /**
  * Unnecessary filters add complexity to the code and accomplish nothing. They should be removed.
@@ -85,7 +85,11 @@ class UnnecessaryFilter(config: Config) :
     }
 
     private fun KtExpression.matchingCall(fqNames: Set<FqName>): FqName? {
-        val calleeText = getCalleeExpressionIfAny()?.text ?: return null
+        val calleeText = when (this) {
+            is KtCallExpression -> calleeExpression?.text
+            is KtSimpleNameExpression -> text
+            else -> null
+        } ?: return null
         if (fqNames.none { it.shortName().asString() == calleeText }) return null
         return analyze(this) {
             @OptIn(KaExperimentalApi::class, KtExperimentalApi::class)

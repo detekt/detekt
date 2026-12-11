@@ -8,7 +8,6 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtExpression
-import org.jetbrains.kotlin.utils.addIfNotNull
 
 /**
  * This rule applies to unnecessary binary expressions, including those in `if` and `when` conditions, as well as all predicates.
@@ -53,8 +52,8 @@ class UnnecessaryPartOfBinaryExpression(config: Config) :
             if (expression is KtBinaryExpression && expression.operationToken == operator) {
                 collect(expression.left)
                 collect(expression.right)
-            } else {
-                expressions.addIfNotNull(expression)
+            } else if (expression != null) {
+                expressions.add(expression)
             }
         }
         collect(this)

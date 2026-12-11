@@ -11,7 +11,7 @@ import dev.detekt.api.SourceLocation
 import dev.detekt.api.TextLocation
 import dev.detekt.api.config
 import dev.detekt.psi.absolutePath
-import org.jetbrains.kotlin.diagnostics.DiagnosticUtils
+import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry
 import org.jetbrains.kotlin.psi.KtStringTemplateEntry
@@ -73,7 +73,10 @@ class MultilineRawStringIndentation(config: Config) :
             return
         }
 
-        val lineAndColumn = DiagnosticUtils.getLineAndColumnInPsiFile(expression.containingFile, expression.textRange)
+        val lineAndColumn = PsiDiagnosticUtils.offsetToLineAndColumn(
+            expression.containingFile.viewProvider.document,
+            expression.textRange.startOffset,
+        )
         val lineCount = expression.text.lines().count()
 
         expression.checkIndentation(
