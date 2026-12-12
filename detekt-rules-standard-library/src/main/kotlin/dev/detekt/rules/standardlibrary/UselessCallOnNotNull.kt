@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.name.StandardClassIds.BASE_SEQUENCES_PACKAGE
 import org.jetbrains.kotlin.name.StandardClassIds.BASE_TEXT_PACKAGE
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
-import org.jetbrains.kotlin.resolve.calls.util.getCalleeExpressionIfAny
 
 /*
  * Rule adapted from Kotlin's IntelliJ plugin:
@@ -63,7 +62,7 @@ class UselessCallOnNotNull(config: Config) :
     override fun visitQualifiedExpression(expression: KtQualifiedExpression) {
         super.visitQualifiedExpression(expression)
 
-        val calleeText = expression.getCalleeExpressionIfAny()?.text
+        val calleeText = (expression.selectorExpression as? KtCallExpression)?.calleeExpression?.text
         if (calleeText !in uselessCallNames) return
 
         analyze(expression) {
