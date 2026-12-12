@@ -4,9 +4,8 @@ import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.Rule
+import dev.detekt.psi.getCalleeExpressionIfAny
 import org.jetbrains.kotlin.psi.KtCallExpression
-import org.jetbrains.kotlin.psi.KtPsiUtil
-import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtThrowExpression
 
 /**
@@ -35,11 +34,7 @@ class NotImplementedDeclaration(config: Config) :
     ) {
 
     override fun visitThrowExpression(expression: KtThrowExpression) {
-        val calleeExpression = when (val thrown = KtPsiUtil.deparenthesize(expression.thrownExpression)) {
-            is KtCallExpression -> thrown.calleeExpression
-            is KtQualifiedExpression -> (thrown.selectorExpression as? KtCallExpression)?.calleeExpression
-            else -> null
-        }
+        val calleeExpression = expression.thrownExpression?.getCalleeExpressionIfAny()
         if (calleeExpression?.text == "NotImplementedError") {
             report(Finding(Entity.from(expression), description))
         }

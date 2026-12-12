@@ -100,6 +100,7 @@ class SpreadOperator(config: Config) :
     }
 
     companion object {
+        // Should be kept in sync with org.jetbrains.kotlin.resolve.ArrayFqNames
         private val ARRAY_CALL_FQ_NAMES = setOf(
             FqName("kotlin.arrayOf"),
             FqName("kotlin.arrayOfNulls"),

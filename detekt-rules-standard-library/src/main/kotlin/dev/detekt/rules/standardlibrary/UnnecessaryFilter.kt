@@ -6,6 +6,7 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
+import dev.detekt.psi.getCalleeExpressionIfAny
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
@@ -23,7 +24,6 @@ import org.jetbrains.kotlin.psi.KtLambdaExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtReturnExpression
-import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getQualifiedExpressionForReceiver
 import org.jetbrains.kotlin.psi.psiUtil.getQualifiedExpressionForSelectorOrThis
@@ -85,11 +85,7 @@ class UnnecessaryFilter(config: Config) :
     }
 
     private fun KtExpression.matchingCall(fqNames: Set<FqName>): FqName? {
-        val calleeText = when (this) {
-            is KtCallExpression -> calleeExpression?.text
-            is KtSimpleNameExpression -> text
-            else -> null
-        } ?: return null
+        val calleeText = getCalleeExpressionIfAny()?.text ?: return null
         if (fqNames.none { it.shortName().asString() == calleeText }) return null
         return analyze(this) {
             @OptIn(KaExperimentalApi::class, KtExperimentalApi::class)
