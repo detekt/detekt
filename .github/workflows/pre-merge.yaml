@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-health:
-    needs: warnings-as-errors
+    needs: compile
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
@@ -43,7 +43,7 @@ jobs:
         run: ./gradlew buildHealth :detekt-gradle-plugin:buildHealth
 
   gradle:
-    needs: warnings-as-errors
+    needs: compile
     strategy:
       fail-fast: false
       matrix:
@@ -113,7 +113,7 @@ jobs:
         run: ./gradlew verifyGeneratorOutput
 
   compile-test-snippets:
-    needs: warnings-as-errors
+    needs: compile
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
@@ -139,8 +139,9 @@ jobs:
       - name: Build and compile test snippets
         run: ./gradlew test -Pcompile-test-snippets=true
 
-  warnings-as-errors:
+  compile:
     runs-on: ubuntu-latest
+    name: Compile project and tests
     steps:
       - name: Checkout Repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
