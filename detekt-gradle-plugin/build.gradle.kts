@@ -8,6 +8,7 @@ import dev.detekt.gradle.DetektCreateBaselineTask
 import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
@@ -25,6 +26,17 @@ plugins {
 
 group = "dev.detekt"
 version = Versions.currentOrSnapshot()
+
+val jvmTarget = 8
+
+tapmoc {
+    @Suppress("MagicNumber")
+    java(jvmTarget)
+}
+
+tasks.withType<KotlinJvmCompile>().configureEach {
+    compilerOptions.jvmTarget = JvmTarget.fromTarget("1.8")
+}
 
 buildConfig {
     buildConfigField("DETEKT_VERSION", project.version.toString())
@@ -123,6 +135,28 @@ val testKitGradleMinVersionRuntimeOnly = configurations.register("testKitGradleM
 val jacocoAgentRuntime = configurations.register("jacocoAgentRuntime")
 
 dependencies {
+    // Pretend AGP API & JUnit targets JVM 8. Required while DGP tests use JVM 8 and these dependencies target a newer JVM.
+    components {
+        setOf(
+            "com.android.tools.build:gradle-api",
+            "com.android.tools.build:gradle-common-api",
+            "org.junit.jupiter:junit-jupiter",
+            "org.junit.jupiter:junit-jupiter-api",
+            "org.junit.jupiter:junit-jupiter-engine",
+            "org.junit.jupiter:junit-jupiter-params",
+            "org.junit.platform:junit-platform-commons",
+            "org.junit.platform:junit-platform-engine",
+            "org.junit.platform:junit-platform-launcher",
+        ).forEach {
+            withModule(it) {
+                allVariants {
+                    attributes {
+                        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, jvmTarget)
+                    }
+                }
+            }
+        }
+    }
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.gradlePluginApi)
 
