@@ -7,7 +7,6 @@ dependencies {
     compileOnly(projects.detektApi)
     compileOnly(projects.detektPsiUtils)
     api(libs.kotlin.analysisApiSurface)
-    implementation(libs.kotlin.analysisApiImplementation)
     implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 
     testImplementation(projects.detektApi)
@@ -17,6 +16,7 @@ dependencies {
     testImplementation(projects.detektTestJunit)
     testImplementation(projects.detektTestUtils)
     testImplementation(libs.assertj.core)
+    testImplementation(libs.kotlin.analysisApiImplementation)
 
     testRuntimeOnly(libs.kotlinx.coroutinesTest)
     testCompileOnly(libs.jetbrains.annotations)
