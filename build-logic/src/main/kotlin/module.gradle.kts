@@ -58,7 +58,11 @@ tasks.withType<Test>().configureEach {
 kotlin {
     compilerOptions {
         extraWarnings = true
-        allWarningsAsErrors = providers.gradleProperty("warningsAsErrors").orNull.toBoolean()
+        allWarningsAsErrors = if (providers.environmentVariable("CI").isPresent) {
+            true
+        } else {
+            providers.gradleProperty("warningsAsErrors").orNull.toBoolean()
+        }
 
         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
         freeCompilerArgs.add("-Xreturn-value-checker=check")
