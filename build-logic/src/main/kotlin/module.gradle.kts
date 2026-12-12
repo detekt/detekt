@@ -2,6 +2,8 @@ import com.gradle.develocity.agent.gradle.test.DevelocityTestConfiguration
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     id("packaging")
@@ -81,9 +83,27 @@ testing {
     }
 }
 
+val jvmForCompilation = 27
+val jvmTarget = 17
+
 tapmoc {
     @Suppress("MagicNumber")
-    java(17)
+    java(jvmTarget)
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(jvmForCompilation)
+    }
+}
+
+tasks.withType<KotlinJvmCompile>().configureEach {
+    kotlinJavaToolchain.toolchain.use(
+        javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(jvmForCompilation)
+        }
+    )
+    compilerOptions.jvmTarget = JvmTarget.fromTarget(jvmTarget.toString())
 }
 
 java {
