@@ -87,7 +87,6 @@ val jvmForCompilation = 27
 val jvmTarget = 17
 
 tapmoc {
-    @Suppress("MagicNumber")
     java(jvmTarget)
 }
 
