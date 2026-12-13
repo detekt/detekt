@@ -30,7 +30,6 @@ version = Versions.currentOrSnapshot()
 val jvmTarget = 8
 
 tapmoc {
-    @Suppress("MagicNumber")
     java(jvmTarget)
 }
 
