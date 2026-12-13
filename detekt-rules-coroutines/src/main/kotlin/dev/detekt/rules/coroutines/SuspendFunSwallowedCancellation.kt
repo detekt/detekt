@@ -54,7 +54,6 @@ import org.jetbrains.kotlin.psi.psiUtil.anyDescendantOfType
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getChildrenOfType
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
-import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 
 /**
  * `suspend` functions should not be called inside `runCatching`'s lambda block, because `runCatching` catches all the
@@ -191,9 +190,12 @@ class SuspendFunSwallowedCancellation(config: Config) :
         fun shouldTraverseInside(element: PsiElement): Boolean =
             expression == element || shouldTraverseInsideImpl(element)
 
-        expression.anyDescendantOfType<KtExpression>(::shouldTraverseInside) { descendant ->
+        val hasSuspendCall = expression.anyDescendantOfType<KtExpression>(::shouldTraverseInside) { descendant ->
             descendant.hasSuspendCalls()
-        }.ifTrue { report(expression) }
+        }
+        if (hasSuspendCall) {
+            report(expression)
+        }
     }
 
     override fun visitTryExpression(expression: KtTryExpression) {
