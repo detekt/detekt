@@ -123,10 +123,12 @@ val generateDeprecationList = tasks.register("generateDeprecationList") {
 
 tasks.processResources {
     inputs.files(generateDefaultDetektConfig, generateDeprecationList)
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.sourcesJar {
     inputs.files(generateDefaultDetektConfig, generateDeprecationList)
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.register<Exec>("verifyGeneratorOutput") {
