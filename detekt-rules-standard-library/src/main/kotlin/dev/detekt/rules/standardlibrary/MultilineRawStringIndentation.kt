@@ -126,8 +126,8 @@ class MultilineRawStringIndentation(config: Config) :
                     nonEmptyLines.none { (_, _, currentIndent) -> currentIndent == desiredIndent }
                 ) {
                     val location = containingFile.getLocation(
-                        SourceLocation(lineNumberRange.first, desiredIndent + 1),
-                        SourceLocation(lineNumberRange.last, indentation.last().line.length + 1),
+                        SourceLocation(nonEmptyLines.first().lineNumber, desiredIndent + 1),
+                        SourceLocation(nonEmptyLines.last().lineNumber, nonEmptyLines.last().line.length + 1),
                     )
 
                     report(
