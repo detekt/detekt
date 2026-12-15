@@ -50,5 +50,5 @@ class ComplexityReportSpec {
 private fun createDetektion(userData: Map<Key<*>, Any> = emptyMap()) =
     TestDetektion(
         createIssue(createRuleInstance(ruleSetId = "Key")),
-        userData = userData.mapKeys { (key, _) -> key.toString() },
+        userData = userData.mapKeys { [key] -> key.toString() },
     )
