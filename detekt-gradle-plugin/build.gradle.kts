@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
-import java.net.URLClassLoader
 
 plugins {
     id("module")
@@ -38,28 +37,10 @@ tasks.withType<KotlinJvmCompile>().configureEach {
     compilerOptions.jvmTarget = JvmTarget.fromTarget("1.8")
 }
 
-val cliKotlinLibraries = configurations.dependencyScope("cliKotlinLibraries")
-val cliKotlinClasspath = configurations.resolvable("cliKotlinClasspath") {
-    extendsFrom(cliKotlinLibraries.get())
-}
-
-// The CLI accepts the language versions of `LanguageVersion` that are not unsupported (`supportedLanguageVersions` in
-// CliArgs.kt), which run from `FIRST_SUPPORTED` to the last entry. The plugin reads both ends from the same artifact
-// that the CLI checks against; the CLI's own spec (`CliArgsSpec`) pins the start of its list.
-val supportedLanguageVersions = provider {
-    URLClassLoader(cliKotlinClasspath.get().files.map { it.toURI().toURL() }.toTypedArray(), null).use { classLoader ->
-        val languageVersion = classLoader.loadClass("org.jetbrains.kotlin.config.LanguageVersion")
-        listOf(languageVersion.getField("FIRST_SUPPORTED").get(null), languageVersion.enumConstants.last())
-            .map { it.toString() }
-    }
-}
-
 buildConfig {
     buildConfigField("DETEKT_VERSION", project.version.toString())
     buildConfigField("DETEKT_COMPILER_PLUGIN_VERSION", project.version.toString())
     buildConfigField("KOTLIN_IMPLEMENTATION_VERSION", libs.versions.kotlin.analysisApi.get())
-    buildConfigField("FIRST_SUPPORTED_LANGUAGE_VERSION", supportedLanguageVersions.map { it.first() })
-    buildConfigField("LAST_SUPPORTED_LANGUAGE_VERSION", supportedLanguageVersions.map { it.last() })
 }
 
 detekt {
@@ -178,7 +159,6 @@ dependencies {
     }
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.gradlePluginApi)
-    cliKotlinLibraries(libs.kotlin.analysisApiSurface)
 
     // gradle-public-api is consumed compile-only across every source set: production code,
     // tests, fixtures, and functional tests all rely on Gradle types provided by the runtime
