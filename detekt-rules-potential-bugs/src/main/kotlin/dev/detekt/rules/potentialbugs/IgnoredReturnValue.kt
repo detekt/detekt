@@ -208,7 +208,7 @@ class IgnoredReturnValue(config: Config) :
                 if (ignoreFunctionCall.any { it.match(symbol) }) return
                 if (symbol.annotationsWithContainers(expression).any { it in ignoreReturnValueAnnotations }) return
             }
-            if (expression.isUsedAsExpression) return
+            if (isUsedAsExpression(expression, functionCall?.signature?.returnType)) return
 
             report(
                 Finding(
@@ -242,17 +242,18 @@ class IgnoredReturnValue(config: Config) :
     }
 
     context(_: KaSession)
-    private fun isUsedAsExpression(call: KtCallExpression, returnType: KaType): Boolean {
+    private fun isUsedAsExpression(expression: KtExpression, returnType: KaType?): Boolean {
         if (returnType is KaFunctionType &&
-            call.getStrictParentOfType<KtCallExpression>()?.calleeExpression == KtPsiUtil.safeDeparenthesize(call)
+            expression.getStrictParentOfType<KtCallExpression>()?.calleeExpression ==
+            KtPsiUtil.safeDeparenthesize(expression)
         ) {
             return true
         }
 
-        if (!call.isUsedAsExpression) return false
+        if (!expression.isUsedAsExpression) return false
 
-        val lambda = call.getStrictParentOfType<KtFunctionLiteral>()?.parent as? KtLambdaExpression
-        if (lambda != null && call.isLambdaResult(lambda)) {
+        val lambda = expression.getStrictParentOfType<KtFunctionLiteral>()?.parent as? KtLambdaExpression
+        if (lambda != null && expression.isLambdaResult(lambda)) {
             val parentCall = (lambda.parent as? KtValueArgument)?.getStrictParentOfType<KtCallExpression>()
             val isLambdaResultScopeFunction = parentCall?.isCalling(lambdaResultScopeFunctions) == true
             val isUsedAsExpression = parentCall?.isUsedAsExpression == true

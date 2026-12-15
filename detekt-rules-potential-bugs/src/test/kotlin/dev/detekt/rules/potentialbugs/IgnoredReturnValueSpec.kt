@@ -1261,6 +1261,31 @@ class IgnoredReturnValueSpec {
         }
 
         @Test
+        fun `does not report an operator result that is invoked`() {
+            val code = """
+                fun foo(handlers: List<() -> Unit>) {
+                    handlers[0]()
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `reports an operator result returned from an ignored scope function`() {
+            val code = """
+                fun foo(a: Int, b: Int, list: List<Int>) {
+                    a.let { it == b }
+                    run { list[0] }
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).hasSize(2)
+            assertThat(findings[0]).hasStartSourceLocation(2, 13)
+            assertThat(findings[1]).hasStartSourceLocation(3, 11)
+        }
+
+        @Test
         fun `does not report an operator that returns Unit`() {
             val code = """
                 class Builder {
