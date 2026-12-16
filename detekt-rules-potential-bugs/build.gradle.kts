@@ -10,6 +10,7 @@ dependencies {
 
     implementation(libs.kotlin.analysisApiFirDiagnostics)
     implementation(libs.kotlin.analysisApiImplementation)
+    implementation(libs.jetbrains.annotations)
     api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 
     testImplementation(projects.detektApi)
