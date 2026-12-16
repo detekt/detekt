@@ -63,7 +63,7 @@ internal class Analyzer(
     }
 
     private fun analyze(file: KtFile, languageVersionSettings: LanguageVersionSettings): List<Issue> {
-        val (correctableRules, otherRules) = rules.asSequence()
+        val (suppressionRules, otherRules) = rules.asSequence()
             .filter { ruleDescriptor ->
                 ruleDescriptor.config.parent?.shouldAnalyzeFile(file, settings.spec.projectSpec.basePath) != false
             }
@@ -76,27 +76,29 @@ internal class Analyzer(
             .filterNot { (ruleInstance, rule) ->
                 file.isSuppressedBy(ruleInstance.id, rule.aliases, ruleInstance.ruleSetId)
             }
-            .partition { (_, rule) -> rule.autoCorrect }
+            .partition { (_, rule) -> rule is RequiresSuppressionInfo }
 
-        val (suppressionRules, regularRules) = otherRules.partition { (_, rule) -> rule is RequiresSuppressionInfo }
-        val usage = if (suppressionRules.isEmpty()) null else SuppressionUsage()
+        val (correctableRules, regularRules) = otherRules.partition { (_, rule) -> rule.autoCorrect }
+        val usage = if (suppressionRules.isEmpty()) null else SuppressionUsage(file)
+        val orderedRules = correctableRules.asSequence() + regularRules + suppressionRules
 
-        return (correctableRules + regularRules + suppressionRules).flatMap { (ruleInstance, rule) ->
+        return orderedRules.flatMap { (ruleInstance, rule) ->
             if (rule is RequiresSuppressionInfo) {
                 rule.isUnusedSuppression = requireNotNull(usage)::isUnused
-            } else {
-                usage?.recordRule(ruleInstance)
             }
-            val aliases = rule.aliases
-            rule.visitFile(file, languageVersionSettings)
+            val findings = rule.visitFile(file, languageVersionSettings)
+            if (rule !is RequiresSuppressionInfo) usage?.recordRule(ruleInstance, findings)
+
+            findings
                 .filterNot { finding ->
-                    val match = finding.entity.ktElement.findSuppression(ruleInstance.id, aliases, ruleInstance.ruleSetId)
+                    val element = finding.entity.ktElement
+                    val match = element.findSuppression(ruleInstance.id, rule.aliases, ruleInstance.ruleSetId)
                     if (match != null) usage?.recordSuppression(match)
                     match != null
                 }
                 .filterSuppressedFindings(rule, analysisMode, file)
                 .map { it.toIssue(ruleInstance, ruleInstance.severity, settings.spec.projectSpec.basePath) }
-        }
+        }.toList()
     }
 }
 
