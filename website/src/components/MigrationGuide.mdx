@@ -23,13 +23,21 @@ search-and-replace; the only conceptually new piece is the Analysis API for rule
 
 ### Minimum supported versions
 
-| Tool                  | detekt 1.23.x | detekt 2.0.x |
-|-----------------------|---------------|--------------|
-| JDK (to run detekt)   | 8             | 17           |
-| Gradle                | 6.8.3         | 8.14         |
-| Android Gradle Plugin | 4.x           | 8.8.2        |
+| Tool                                                  | detekt 1.23.x | detekt 2.0.x |
+|-------------------------------------------------------|---------------|--------------|
+| JDK to run analysis (CLI, or the JVM running Gradle)  | 8             | 17           |
+| JDK to apply the Gradle plugin                        | 8             | 8            |
+| Gradle                                                | 6.8.3         | 8.14         |
+| Android Gradle Plugin                                 | 4.x           | 8.8.2        |
 
-detekt itself is built and tested against the latest JDK 25, Kotlin 2.4, Gradle 9.x and AGP 9.x.
+The two JDK rows differ on purpose. The Gradle plugin is compiled for Java 8, so it can be applied
+and configured on every JDK that Gradle 8.14 supports. The analysis itself needs Java 17: the
+detekt tasks load detekt into the JVM that runs Gradle, or into a worker process started with the
+same JDK when the Worker API is enabled. In practice, run Gradle on JDK 17 or newer if you run any
+detekt task.
+
+detekt itself is built and tested against the latest JDK 25, Kotlin 2.5, Gradle 9.x and AGP 9.x, and
+analyzes code with the Kotlin 2.5.0 Analysis API.
 See the [compatibility table](/docs/introduction/compatibility) for the exact versions each release was built with.
 
 ### Gradle plugin IDs
@@ -154,6 +162,24 @@ Baseline files for the new source-set tasks get a `SourceSet` suffix, e.g.
 If you had custom `Detekt` task registrations purely to wire up `classpath` and `jvmTarget`,
 delete them — the generated compilation tasks already do it for you.
 
+On the `Detekt` task, `classpath` was renamed to `libraries`, matching the property name on Kotlin
+compile tasks. If you keep a custom `Detekt` task, set `libraries` instead:
+
+```diff
+ tasks.register<Detekt>("detektCustom") {
+-    classpath.setFrom(configurations.runtimeClasspath)
++    libraries.setFrom(configurations.runtimeClasspath)
+ }
+```
+
+:::caution
+
+The old `classpath` property on `Detekt` is deprecated and **its value is not used**. A task that
+still sets only `classpath` runs in [`light` mode](#analysis-modes-light-and-full) and silently skips
+every rule that needs type resolution. `DetektCreateBaselineTask` still uses `classpath`.
+
+:::
+
 The Worker API is still **opt-in**, unchanged from 1.x. Enable it with
 `detekt.use.worker.api=true` in `gradle.properties`.
 
@@ -166,8 +192,8 @@ information. detekt now has an explicit **analysis mode**:
 - `full` — the [Kotlin Analysis API](https://kotlin.github.io/analysis-api/) is available and all
   rules run.
 
-The Gradle plugin picks the mode for you: a task with a non-empty `classpath` runs in `full` mode,
-otherwise `light`. On the CLI, pass `--analysis-mode full` together with `--classpath`. The default
+The Gradle plugin picks the mode for you: a `Detekt` task with non-empty `libraries` (`classpath`
+on `DetektCreateBaselineTask`) runs in `full` mode, otherwise `light`. On the CLI, pass `--analysis-mode full` together with `--classpath`. The default
 is `light`.
 
 This replaces the 1.x `@RequiresTypeResolution` opt-in and the `BindingContext` plumbing.
@@ -300,6 +326,18 @@ and `indentStyle`:
 ```
 
 The `DiscouragedCommentLocation` rule was removed; many new ktlint rules were added.
+
+The wrapper is built on ktlint 2.0 (detekt 1.23 used ktlint 0.50), so some ktlint rules format
+code differently. Review the changes that `--auto-correct` makes after upgrading, and see the
+[ktlint 2.0 release notes](https://github.com/ktlint/ktlint/releases/tag/2.0.0) for the rule
+changes. The detekt rule IDs are unchanged, even where ktlint renamed the underlying rule (for
+example, detekt's `NoSemicolons` now wraps ktlint's `SemicolonRule`). Two configuration options
+were added:
+
+| Rule                            | New option                          | Default |
+|---------------------------------|-------------------------------------|---------|
+| `Indentation`                   | `indentExplicitConstructorProperty` | `false` |
+| `TrailingCommaOnDeclarationSite`| `indentSize`                        | `4`     |
 
 #### The new `standard-library` rule set
 
@@ -671,6 +709,11 @@ In 2.x, you implement the marker interface `RequiresAnalysisApi` and use the
 [`analyze {}`](https://kotlin.github.io/analysis-api/) block:
 
 ```kotlin
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
+import org.jetbrains.kotlin.analysis.api.resolution.successfulFunctionCallOrNull
+import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
+
 class MyRule(config: Config) : Rule(
     config,
     description = "..."
@@ -690,6 +733,35 @@ public API.
 
 A rule marked with `RequiresAnalysisApi` only runs in [`full` analysis mode](#analysis-modes-light-and-full);
 in `light` mode it is skipped.
+
+#### Analysis API 2.5 and its official artifacts
+
+detekt depends on the official Kotlin Analysis API 2.5.0 artifacts published by JetBrains.
+
+- **Dependencies.** The detekt-repackaged `dev.detekt:detekt-kotlin-analysis-api` and
+  `dev.detekt:detekt-kotlin-analysis-api-standalone` artifacts are no longer published, so remove
+  them from your build. `detekt-api` no longer exposes `kotlin-compiler`. It exposes the Analysis
+  API surface artifacts (`org.jetbrains.kotlin:kotlin-analysis-api-surface` and
+  `kotlin-analysis-api-intellij-api-surface-components`) at compile time instead. If you compiled
+  against other compiler internals through `kotlin-compiler`, replace those calls with Analysis API
+  or PSI equivalents.
+- **Imports.** In Analysis API 2.5, `analyze` moved to the `session` package, and most functions you
+  call inside `analyze {}` are top-level extensions that need an explicit import. These are the
+  most common import changes from detekt's own migration
+  ([#9888](https://github.com/detekt/detekt/pull/9888)):
+
+  | Before (earlier 2.0 alphas)                                | Analysis API 2.5                                  |
+  |------------------------------------------------------------|---------------------------------------------------|
+  | `org.jetbrains.kotlin.analysis.api.analyze`                | `org.jetbrains.kotlin.analysis.api.session.analyze` |
+  | `…analysis.api.components.expressionType`, `returnType`    | `…analysis.api.expressions.expressionType`, `returnType` |
+  | `…analysis.api.components.isSubtypeOf`, `allSupertypes`, `isSuspendFunctionType` | `…analysis.api.types.isSubtypeOf`, `allSupertypes`, `isSuspendFunctionType` |
+  | `…analysis.api.components.containingDeclaration`, `allOverriddenSymbols` | `…analysis.api.symbols.containingDeclaration`, `allOverriddenSymbols` |
+  | `…analysis.api.components.resolveSymbol`                   | `…analysis.api.resolution.resolveSymbol`          |
+
+  Your IDE's import suggestions handle most of these once the dependency is updated.
+- **Opt-ins.** `@OptIn(KaContextParameterApi::class)` is no longer needed on functions that take a
+  `context(_: KaSession)` parameter.
+
 
 JetBrains maintains an official
 [K1 → Analysis API migration guide](https://kotlin.github.io/analysis-api/migrating-from-k1.html)
@@ -766,6 +838,11 @@ If you implemented a custom `OutputReport` or `ConsoleReport`:
   decides where output goes, so your report can be written to any path and extension.
 - `Extension.init(Config)` was removed; only `init(SetupContext)` remains. `Extension.id` is still
   required, `Extension.priority` now has a default.
+- `PropertiesAware` and its `getOrNull` extension were removed, and `SetupContext` no longer
+  extends `PropertiesAware`. There is no replacement for storing arbitrary values on the context.
+- Baseline filtering is now built into detekt instead of being a `ReportingExtension`.
+  `ReportingExtension.onRawResult` receives every issue, and `transformIssues` receives the issues
+  left after baseline filtering.
 - `FileProcessListener.onFinish(files, result)` returns a `Detektion` instead of mutating one, and
   no longer receives a `BindingContext`.
 
