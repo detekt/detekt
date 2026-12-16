@@ -1,0 +1,120 @@
+package dev.detekt.core
+
+import dev.detekt.api.Issue
+import dev.detekt.api.Severity
+import dev.detekt.core.rules.createRuleProviders
+import dev.detekt.test.utils.compileContentForTest
+import dev.detekt.tooling.api.AnalysisMode
+import org.assertj.core.api.Assertions.assertThat
+import org.jetbrains.kotlin.psi.KtFile
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+
+class UnnecessarySuppressSpec {
+    private val config = yamlConfigFromContent(
+        """
+            style:
+              UnnecessarySuppress:
+                active: true
+                severity: warning
+              EqualsNullCall:
+                active: true
+              UnusedParameter:
+                active: true
+              MagicNumber:
+                active: false
+              WildcardImport:
+                active: true
+                excludes: ['**/*.kt']
+            empty-blocks:
+              EmptyFunctionBlock:
+                active: true
+                aliases: ['OtherName']
+        """.trimIndent()
+    )
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = ["EmptyFunctionBlock", "detekt:EmptyFunctionBlock", "detekt.empty-blocks.EmptyFunctionBlock"]
+    )
+    fun `distinguishes individual arguments and preserves unrelated findings`(id: String) {
+        val code = """
+            @Suppress("EqualsNullCall", "$id")
+            fun check(value: String) = value.equals(null)
+
+            fun empty() {}
+        """.trimIndent()
+
+        val issues = analyze(compileContentForTest(code))
+
+        assertThat(issues.map { it.ruleInstance.id })
+            .containsExactlyInAnyOrder("UnnecessarySuppress", "EmptyFunctionBlock")
+        val unused = issues.single { it.ruleInstance.id == "UnnecessarySuppress" }
+        assertThat(unused.severity).isEqualTo(Severity.Warning)
+        assertThat(unused.location.source.line).isEqualTo(1)
+        assertThat(unused.message).contains(id)
+    }
+
+    @Test
+    fun `only the closest matching declaration consumes a finding`() {
+        val code = """
+            @Suppress("EmptyFunctionBlock")
+            class Example {
+                @Suppress("empty-blocks:EmptyFunctionBlock")
+                fun empty() {}
+            }
+        """.trimIndent()
+
+        val issues = analyze(compileContentForTest(code))
+
+        assertThat(issues.single().ruleInstance.id).isEqualTo("UnnecessarySuppress")
+        assertThat(issues.single().location.source.line).isEqualTo(1)
+    }
+
+    @Test
+    fun `ignores aliases and rules that did not run on this file`() {
+        val code = """
+            @file:Suppress("EqualsNullCall")
+
+            @Suppress("EqualsNullCall", "UnusedParameter", "MagicNumber", "WildcardImport",
+                "UNUSED_PARAMETER", "OtherName", "empty-blocks", "Unknown")
+            fun example() = Unit
+        """.trimIndent()
+
+        assertThat(analyze(compileContentForTest(code))).isEmpty()
+    }
+
+    @Test
+    fun `the rule can itself be suppressed`() {
+        val code = """
+            @Suppress("UnnecessarySuppress", "EmptyFunctionBlock")
+            fun example() = Unit
+        """.trimIndent()
+
+        assertThat(analyze(compileContentForTest(code))).isEmpty()
+    }
+
+    @Test
+    fun `tracks used suppressions independently for each file in parallel`() {
+        val used = compileContentForTest("""@Suppress("EmptyFunctionBlock") fun foo() {}""", "Used.kt")
+        val unused = compileContentForTest("""@Suppress("EmptyFunctionBlock") fun bar() = Unit""", "Unused.kt")
+
+        val issues = analyze(used, unused)
+
+        assertThat(issues.single().ruleInstance.id).isEqualTo("UnnecessarySuppress")
+        assertThat(issues.single().location.path.fileName.toString()).isEqualTo("Unused.kt")
+    }
+
+    private fun analyze(vararg files: KtFile): List<Issue> =
+        createProcessingSettings(config = config) {
+            execution {
+                parallelAnalysis = files.size > 1
+                executorService = null
+            }
+        }.use { settings ->
+            val rules = getRules(AnalysisMode.Light, settings.createRuleProviders(), config, settings::debug)
+                .filter { it.ruleInstance.active }
+            Analyzer(settings, rules, emptyList(), AnalysisMode.Light).run(files.toList())
+        }
+}
