@@ -167,15 +167,22 @@ class UnusedImport(config: Config) :
         @Suppress("ClassOrdering")
         private val KaSymbol.fqNamesForImport: Set<FqName>
             get() = when (this) {
-                is KaClassLikeSymbol ->
-                    setOfNotNull(
-                        when {
-                            this is KaClassSymbol && classKind == KaClassKind.COMPANION_OBJECT ->
-                                classId?.outerClassId
-
-                            else -> classId
-                        }?.asSingleFqName()
-                    )
+                is KaClassLikeSymbol -> {
+                    val id = classId
+                    if (id == null) {
+                        // Enum entries from compiled libraries are class-like symbols without a
+                        // ClassId; reading their classKind throws because an entry is callable.
+                        emptySet()
+                    } else {
+                        val fqName =
+                            if (this is KaClassSymbol && classKind == KaClassKind.COMPANION_OBJECT) {
+                                id.outerClassId
+                            } else {
+                                id
+                            }
+                        setOfNotNull(fqName?.asSingleFqName())
+                    }
+                }
 
                 is KaCallableSymbol -> callableFqNamesForImport()
 
