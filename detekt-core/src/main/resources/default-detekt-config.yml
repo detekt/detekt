@@ -837,6 +837,8 @@ style:
   UnnecessaryParentheses:
     active: false
     allowForUnclearPrecedence: false
+  UnnecessarySuppress:
+    active: false
   UnusedImport:
     active: true
     additionalOperatorSet: []
