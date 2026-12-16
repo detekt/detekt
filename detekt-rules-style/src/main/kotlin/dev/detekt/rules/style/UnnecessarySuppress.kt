@@ -38,14 +38,16 @@ class UnnecessarySuppress(config: Config) :
     override fun visitDeclaration(declaration: KtDeclaration) {
         super.visitDeclaration(declaration)
 
-        declaration.annotationEntries
+        if (declaration.annotationEntries.isEmpty()) return
+        declaration.annotationEntries.asSequence()
             .filter { it.typeReference?.text == "Suppress" && it.useSiteTarget == null }
             .flatMap { it.valueArguments }
             .mapNotNull { it.getArgumentExpression() as? KtStringTemplateExpression }
             .filter { it.entries.singleOrNull() is KtLiteralStringTemplateEntry }
             .filter(isUnusedSuppression)
             .forEach { argument ->
-                report(Finding(Entity.from(argument), "The suppression of `${argument.text}` is unnecessary."))
+                val entity = Entity.from(argument, declaration)
+                report(Finding(entity, "The suppression of `${argument.text}` is unnecessary."))
             }
     }
 }

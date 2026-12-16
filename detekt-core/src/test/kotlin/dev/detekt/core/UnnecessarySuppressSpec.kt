@@ -2,6 +2,7 @@ package dev.detekt.core
 
 import dev.detekt.api.Issue
 import dev.detekt.api.Severity
+import dev.detekt.core.baseline.baselineId
 import dev.detekt.core.rules.createRuleProviders
 import dev.detekt.test.utils.compileContentForTest
 import dev.detekt.tooling.api.AnalysisMode
@@ -83,6 +84,21 @@ class UnnecessarySuppressSpec {
         """.trimIndent()
 
         assertThat(analyze(compileContentForTest(code))).isEmpty()
+    }
+
+    @Test
+    fun `the same unused suppression on different declarations has distinct baseline IDs`() {
+        val code = """
+            @Suppress("EmptyFunctionBlock")
+            fun first() = Unit
+
+            @Suppress("EmptyFunctionBlock")
+            fun second() = Unit
+        """.trimIndent()
+
+        val issues = analyze(compileContentForTest(code))
+
+        assertThat(issues.map { it.baselineId }).hasSize(2).doesNotHaveDuplicates()
     }
 
     @Test
