@@ -2870,9 +2870,9 @@
   integrity sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==
 
 "@types/express-serve-static-core@*", "@types/express-serve-static-core@^5.0.0", "@types/express-serve-static-core@^5.1.3":
-  version "5.1.4"
-  resolved "https://registry.yarnpkg.com/@types/express-serve-static-core/-/express-serve-static-core-5.1.4.tgz#390b02bf11470b9e7318c7911a0259ea08d0d88e"
-  integrity sha512-T/lMumr9/Yx2lI/3BC+YlMB3MZe8wo61wqsANks61vsrvscX+knG8CFp1XLWEHOqGVyPEBCsMqu81u/sO2iJZA==
+  version "5.1.5"
+  resolved "https://registry.yarnpkg.com/@types/express-serve-static-core/-/express-serve-static-core-5.1.5.tgz#c25d71cc994b60bf585d76ccb9fde5c9345078f2"
+  integrity sha512-vsgs5l0MlHl43fH/q0GQ4lBU0NigaeQG2ojxaxA4moG/bIUIR4MytMMUCZ+zopYF0DFJFLP1ZaIriUbym0674A==
   dependencies:
     "@types/node" "*"
     "@types/qs" "*"
@@ -8842,9 +8842,9 @@ watchpack@^2.6.4:
     graceful-fs "^4.1.2"
 
 watchpack@^2.8.0:
-  version "2.8.0"
-  resolved "https://registry.yarnpkg.com/watchpack/-/watchpack-2.8.0.tgz#ec41121ea98c6df5ff491bffefcebc04092d16d4"
-  integrity sha512-4FxpPce9Z1mlqDKSKJDmsFrnlkQnWW41Ne3AnLGV1jQFNgzp4YJOw78Em68PiuWVPIzyc/4NwjU556BImZCT3w==
+  version "2.8.1"
+  resolved "https://registry.yarnpkg.com/watchpack/-/watchpack-2.8.1.tgz#4df4b519da93a1ba4f6c1d4ad1b7bcdcf85a4cf7"
+  integrity sha512-mZ6sbis7A4vftGDR/uoFvAveEMnang//rKk2WB0B34GtXt+p6yMS7lx23s7BozLpFRPlvHoLhjgI6CXns7w5Pg==
   dependencies:
     graceful-fs "^4.1.2"
 
@@ -8872,9 +8872,9 @@ webpack-bundle-analyzer@^4.10.2:
     ws "^7.3.1"
 
 webpack-dev-middleware@^8.8.0:
-  version "8.8.0"
-  resolved "https://registry.yarnpkg.com/webpack-dev-middleware/-/webpack-dev-middleware-8.8.0.tgz#6faadb1ce236fb7d32df1589694999c84d44cbab"
-  integrity sha512-XKRDpdl7s3ACIfsgSBTA43lcJrVgDGQdrfDtbJ2INz9lcm5AU3jiwoskIDedk0kDoSpzv+X35uvKxVNfpxIQMA==
+  version "8.9.0"
+  resolved "https://registry.yarnpkg.com/webpack-dev-middleware/-/webpack-dev-middleware-8.9.0.tgz#b0f32772a11008154c1277099c9bcb007f9b86f7"
+  integrity sha512-8e1J/ByGVAI2S5BzpIDILAvTQUWEDgwVEYfOifyGwvlB/H5DUunAkloe095udlhWPLoim+2DI8QeqItzAFuhtA==
   dependencies:
     memfs "^4.68.2"
     mime-db "^1.54.0"
@@ -8883,9 +8883,9 @@ webpack-dev-middleware@^8.8.0:
     ws "^8.18.3"
 
 webpack-dev-server@^5.2.2, webpack-dev-server@^6.0.0:
-  version "6.4.0"
-  resolved "https://registry.yarnpkg.com/webpack-dev-server/-/webpack-dev-server-6.4.0.tgz#72444e8bbb285a08506a9e8f596b33da98f9f552"
-  integrity sha512-UEaFXSrSUEhWuAxYGTKOQmnuKaZzqP1VHGd7ke7gO2XRdu6CVcl1CxWyGom/E70GCwtNuEOtPkMaAjiTx9wRnw==
+  version "6.4.1"
+  resolved "https://registry.yarnpkg.com/webpack-dev-server/-/webpack-dev-server-6.4.1.tgz#787e0ed794e1f29dfa7b499e234292850f7cfd42"
+  integrity sha512-cycVsA9I8ngkyA53HP3kM9oHnOP6XCxkiiNHNI59IMqfrHjM8Y6FC+8n74fXAeC4uErs5+aZetho7Ii+6MBYvQ==
   dependencies:
     "@types/connect-history-api-fallback" "^1.5.4"
     "@types/express" "^5.0.6"
@@ -9012,9 +9012,9 @@ ws@^7.3.1:
   integrity sha512-BJnqpJuX9+Jc4vWQXoqKT7rjr5k5kc6PfFjtc8MeMgZGRaEBVcMwOpXqh5JIfSnm27PDlllxHggyUvB8CSMM1g==
 
 ws@^8.18.3, ws@^8.23.1:
-  version "8.23.2"
-  resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.2.tgz#89f3d8190079bc1ee97e093d4c8954feb5df523b"
-  integrity sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==
+  version "8.23.3"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.3.tgz#de8dc65285510808b1bd50e0378763d41ebfc74a"
+  integrity sha512-ezVYJPCegmCKBHT601xMRCmEkPIfkpOPwDjbAtrqG2JTYl5BlJgC5EUDoHRCq81oSMoqA0Tr0S4pns1xtL+PSg==
 
 wsl-utils@^1.0.0:
   version "1.0.1"
