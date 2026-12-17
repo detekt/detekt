@@ -18,8 +18,8 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaLocalVariableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocTag
@@ -65,7 +65,7 @@ class UnusedImport(config: Config) :
         private val namedReferencesInKDoc = mutableSetOf<String>()
 
         private val namedReferencesAsString: Set<String> by lazy {
-            namedReferences.mapTo(mutableSetOf()) { it.text.trim('`') }
+            importableNamedReferences.keys.mapTo(mutableSetOf()) { it.text.trim('`') }
         }
         private val staticReferencesAsString: Set<String> by lazy {
             staticReferences
@@ -218,7 +218,9 @@ class UnusedImport(config: Config) :
             }
 
         private fun KaSymbol?.isNeverImported(): Boolean =
-            this is KaLocalVariableSymbol || this is KaValueParameterSymbol || this is KaTypeParameterSymbol
+            this is KaValueParameterSymbol ||
+                this is KaTypeParameterSymbol ||
+                this?.location == KaSymbolLocation.LOCAL
 
         @OptIn(KaExperimentalApi::class)
         private fun KtImportDirective.resolvedImportFqNames(): Set<FqName> {

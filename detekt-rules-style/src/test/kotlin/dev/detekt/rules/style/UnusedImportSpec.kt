@@ -1142,6 +1142,55 @@ class UnusedImportSpec(val env: KotlinEnvironmentContainer) {
     }
 
     @Test
+    fun `reports unused aliased import with the same name as a parameter`() {
+        val mainFile =
+            """
+            import example.messages.message as msg
+
+            fun parameter(msg: String) = println(msg)
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a local function`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun localFunction(): String {
+                fun message() = "local"
+                return message()
+            }
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a local class`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun localClass(): Any {
+                class message
+                val value: message = message()
+                return value
+            }
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
     fun `does not report import used alongside a local variable with the same name`() {
         val mainFile =
             """
