@@ -117,6 +117,43 @@ By default detekt gives some default aliases to avoid repetition with the kotlin
 collisions with one of those you can open an issue because, probably, we will update the default configuration so
 everyone can benefit from it.
 
+### Running a rule more than once
+
+A rule can run several times with different settings. Add another entry for it to the same rule set and name it
+after the rule, followed by `/` and a name of your choice. Each entry runs as a separate instance of the rule.
+
+For example, this forbids `println` everywhere and reports `Thread.sleep` in tests as a warning only:
+
+```yaml
+style:
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlin.io.println'
+        reason: 'Use a logger instead.'
+  ForbiddenMethodCall/tests:
+    active: true
+    severity: warning
+    includes: ['**/test/**']
+    methods:
+      - value: 'java.lang.Thread.sleep'
+        reason: 'Sleeping makes tests slow and flaky.'
+```
+
+Each instance reads only its own entry. `ForbiddenMethodCall/tests` does not take any value from `ForbiddenMethodCall`,
+and an instance is off unless you set `active: true` on it. Settings of the rule set still apply to every instance,
+so `active: false` on `style` turns off both of them.
+
+Findings, reports and baselines use the full id, for example `ForbiddenMethodCall/tests`. Suppress the instance with
+that id:
+
+```kotlin
+@Suppress("ForbiddenMethodCall/tests")
+```
+
+`@Suppress("ForbiddenMethodCall")` only suppresses the `ForbiddenMethodCall` entry. If it should suppress the instance
+too, add `aliases: ['ForbiddenMethodCall']` to the instance.
+
 ## Build failure
 
 _detekt_ will fail your build if there is at least one issue with a severity of error. You can lower that threshold
