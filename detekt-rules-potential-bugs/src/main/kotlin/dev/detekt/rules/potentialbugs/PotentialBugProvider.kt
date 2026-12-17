@@ -39,6 +39,7 @@ class PotentialBugProvider : DefaultRuleSetProvider {
                 ::UnreachableCode,
                 ::UnsafeCallOnNullableType,
                 ::UnsafeCast,
+                ::UncheckedReifiedCast,
                 ::UselessPostfixExpression,
                 ::WrongEqualsTypeParameter,
                 ::IgnoredReturnValue,
