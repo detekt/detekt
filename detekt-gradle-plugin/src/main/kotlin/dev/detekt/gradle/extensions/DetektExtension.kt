@@ -40,6 +40,15 @@ interface DetektExtension {
     val autoCorrect: Property<Boolean>
 
     /**
+     * Maximum heap size requested for the worker processes that run analysis and baseline creation,
+     * such as `512m` or `2g`.
+     *
+     * Only applies when the Worker API is enabled with the `detekt.use.worker.api` Gradle property.
+     * When unset, those worker processes use Gradle's default heap size for worker processes.
+     */
+    val maxHeapSize: Property<String>
+
+    /**
      * List of Android build variants for which no detekt task should be created.
      *
      * This is a combination of build types and flavors, such as fooDebug or barRelease.

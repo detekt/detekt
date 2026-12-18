@@ -120,6 +120,14 @@ abstract class Detekt @Inject constructor(
     @get:Internal
     abstract val parallel: Property<Boolean>
 
+    /**
+     * Maximum heap size requested for the worker process that runs this analysis, such as `512m` or `2g`.
+     *
+     * Only applies when the Worker API is enabled with the `detekt.use.worker.api` Gradle property.
+     */
+    @get:Internal
+    abstract val maxHeapSize: Property<String>
+
     @get:Input
     abstract val disableDefaultRuleSets: Property<Boolean>
 
@@ -233,7 +241,9 @@ abstract class Detekt @Inject constructor(
         if (debug.get()) printCliCommand()
         if (providers.isWorkerApiEnabled()) {
             logger.info("Executing $name using Worker API")
-            val workQueue = workerExecutor.processIsolation()
+            val workQueue = workerExecutor.processIsolation { spec ->
+                spec.forkOptions { forkOptions -> forkOptions.maxHeapSize = maxHeapSize.orNull }
+            }
 
             workQueue.submit(DetektWorkAction::class.java) { workParameters ->
                 workParameters.arguments.set(arguments)
