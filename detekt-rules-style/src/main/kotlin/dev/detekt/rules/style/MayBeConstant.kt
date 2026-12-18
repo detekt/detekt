@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtSingleValueToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
+import org.jetbrains.kotlin.psi.KtConstantExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtObjectDeclaration
@@ -43,10 +44,29 @@ class MayBeConstant(config: Config) : Rule(config, "Usage of `vals` that can be 
         KtTokens.PERC
     )
 
+    private val constCompatibleTypes = hashSetOf(
+        "Boolean",
+        "Byte",
+        "Char",
+        "Double",
+        "Float",
+        "Int",
+        "Long",
+        "Short",
+        "String",
+    )
+
     private val topLevelConstants = HashSet<String?>()
     private val companionObjectConstants = HashSet<String?>()
     private val KtProperty.isActual
         get() = hasModifier(KtTokens.ACTUAL_KEYWORD)
+
+    private val KtExpression.containsUnsignedLiteral: Boolean
+        get() = (this is KtConstantExpression && text.isUnsignedLiteral) ||
+            children.any { (it as? KtExpression)?.containsUnsignedLiteral == true }
+
+    private val String.isUnsignedLiteral: Boolean
+        get() = removeSuffix("L").removeSuffix("l").endsWith("u", ignoreCase = true)
 
     override fun visitKtFile(file: KtFile) {
         topLevelConstants.clear()
@@ -88,7 +108,18 @@ class MayBeConstant(config: Config) : Rule(config, "Usage of `vals` that can be 
         if (cannotBeConstant() || isInObject() || isJvmField()) {
             return false
         }
-        return this.initializer?.isConstantExpression() == true
+        return hasConstCompatibleType() && this.initializer?.isConstantExpression() == true
+    }
+
+    /**
+     * A `const val` is only allowed for `String` and the primitive types, it must not be nullable, and unsigned
+     * literals infer `UInt` or `ULong`, which are not allowed either.
+     */
+    private fun KtProperty.hasConstCompatibleType(): Boolean {
+        val declaredType = typeReference?.text
+        val isDeclaredTypeAllowed = declaredType == null ||
+            (!declaredType.endsWith("?") && declaredType.substringAfterLast('.') in constCompatibleTypes)
+        return isDeclaredTypeAllowed && initializer?.containsUnsignedLiteral != true
     }
 
     private fun KtProperty.isJvmField(): Boolean {
