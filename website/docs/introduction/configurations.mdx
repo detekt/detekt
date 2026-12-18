@@ -221,7 +221,9 @@ The rule violations are grouped by file location.
 
 ## Config JSON Schema
 
-A JSON Schema for the config file is available on: [json.schemastore.org/detekt-1.22.0.json](https://json.schemastore.org/detekt-1.22.0.json).
+A JSON Schema for detekt 1.x config files is available on: [json.schemastore.org/detekt-1.22.0.json](https://json.schemastore.org/detekt-1.22.0.json).
+There is no schema for the detekt 2.x config format yet. The 1.22.0 schema doesn't know about the 2.x
+rule sets, rules and configuration keys, so expect false warnings if you use it with a 2.x config.
 
 You can configure your IDE (e.g. IntelliJ or Android Studio have built-in support)
 to use that schema to give you **autocompletion** capabilities on your config file.
