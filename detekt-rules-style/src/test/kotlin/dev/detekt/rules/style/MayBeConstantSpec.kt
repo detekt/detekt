@@ -369,6 +369,7 @@ class MayBeConstantSpec {
                 val unsignedInt = 1u
                 val unsignedLong = 42UL
                 val unsignedSum = 1u + 2u
+                val unsignedParenthesized = (1u)
             """.trimIndent()
             val findings = subject.lint(code)
             assertThat(findings).isEmpty()
@@ -390,6 +391,19 @@ class MayBeConstantSpec {
                 val anyString: Any = "abc"
                 val charSequence: CharSequence = "abc"
                 val number: Number = 1
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report a type from another package that ends in a primitive name`() {
+            val code = """
+                package com.example
+
+                typealias Int = kotlin.Int
+
+                val shadowed: com.example.Int = 1
             """.trimIndent()
             val findings = subject.lint(code)
             assertThat(findings).isEmpty()
@@ -418,6 +432,18 @@ class MayBeConstantSpec {
             val findings = subject.lint(code)
             assertThat(findings).singleElement()
                 .hasStartSourceLocation(SourceLocation(1, 5))
+        }
+
+        @Test
+        fun `reports a primitive type that carries a type-use annotation`() {
+            val code = """
+                @Target(AnnotationTarget.TYPE)
+                annotation class Px
+
+                val padded: @Px Int = 16
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).hasSize(1)
         }
     }
 }

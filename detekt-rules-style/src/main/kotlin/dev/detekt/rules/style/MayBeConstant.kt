@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.psi.KtObjectDeclaration
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
+import org.jetbrains.kotlin.psi.KtUserType
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 
 /**
@@ -114,11 +115,16 @@ class MayBeConstant(config: Config) : Rule(config, "Usage of `vals` that can be 
     /**
      * A `const val` is only allowed for `String` and the primitive types, it must not be nullable, and unsigned
      * literals infer `UInt` or `ULong`, which are not allowed either.
+     *
+     * The declared type is read from its type element, not from its text, so a type-use annotation such as
+     * `@Px Int` still counts as `Int`, and only the `kotlin` package can qualify a primitive.
      */
     private fun KtProperty.hasConstCompatibleType(): Boolean {
-        val declaredType = typeReference?.text
-        val isDeclaredTypeAllowed = declaredType == null ||
-            (!declaredType.endsWith("?") && declaredType.substringAfterLast('.') in constCompatibleTypes)
+        val typeElement = typeReference?.typeElement as? KtUserType
+        val declaredName = typeElement?.referencedName
+        val isKnownType = declaredName != null && declaredName in constCompatibleTypes
+        val isKotlinType = typeElement?.qualifier == null || typeElement.qualifier?.text == "kotlin"
+        val isDeclaredTypeAllowed = typeReference == null || (isKnownType && isKotlinType)
         return isDeclaredTypeAllowed && initializer?.containsUnsignedLiteral != true
     }
 
