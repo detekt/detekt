@@ -1,6 +1,9 @@
 package dev.detekt.core.suppressors
 
+import dev.detekt.api.Entity
+import dev.detekt.api.Finding
 import dev.detekt.api.RuleSetId
+import dev.detekt.api.testfixtures.createRuleInstance
 import dev.detekt.test.utils.compileContentForTest
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.kotlin.psi.KtClass
@@ -8,6 +11,7 @@ import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtFunction
 import org.jetbrains.kotlin.psi.KtParameter
+import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -18,6 +22,36 @@ class SuppressionsSpec {
 
     private fun KtElement.isSuppressedBy(): Boolean =
         isSuppressedBy("RuleName", setOf("alias1", "alias2"), RuleSetId("RuleSetId"))
+
+    @Test
+    fun `returns the matching argument on the nearest declaration`() {
+        val file = compileContentForTest(
+            """
+                @Suppress("RuleName")
+                class OneClass {
+                    @Suppress("Other", "detekt:RuleSetId.RuleName")
+                    fun function() = Unit
+                }
+            """.trimIndent()
+        )
+        val method = requireNotNull(file.findDescendantOfType<KtFunction>())
+        val match = method.findSuppression("RuleName", emptySet(), RuleSetId("RuleSetId"))
+
+        assertThat(match).isSameAs(method.annotationEntries.single().valueArguments.last().getArgumentExpression())
+    }
+
+    @Test
+    fun `does not infer unused suppressions from findings on a copy`() {
+        val code = """@Suppress("RuleName") class Example"""
+        val file = compileContentForTest(code)
+        val copy = compileContentForTest(code)
+        val usage = SuppressionUsage(file)
+        val argument = requireNotNull(file.findDescendantOfType<KtStringTemplateExpression>())
+
+        usage.recordRule(createRuleInstance("RuleName"), listOf(Finding(Entity.from(copy.getClass()), "Issue")))
+
+        assertThat(usage.isUnused(argument)).isFalse()
+    }
 
     @Nested
     inner class DifferentSuppressLocation {

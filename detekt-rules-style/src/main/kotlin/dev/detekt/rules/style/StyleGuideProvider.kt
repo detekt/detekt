@@ -54,6 +54,7 @@ class StyleGuideProvider : DefaultRuleSetProvider {
                 ::UnnecessaryParentheses,
                 ::UnnecessaryInheritance,
                 ::UnnecessaryInnerClass,
+                ::UnnecessarySuppress,
                 ::UtilityClassWithPublicConstructor,
                 ::ObjectLiteralToLambda,
                 ::OneTopLevelClassOrObjectPerFile,
