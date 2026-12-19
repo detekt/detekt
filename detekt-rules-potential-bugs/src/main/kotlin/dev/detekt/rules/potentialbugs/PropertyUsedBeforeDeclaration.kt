@@ -25,7 +25,6 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
 import org.jetbrains.kotlin.psi.psiUtil.forEachDescendantOfType
-import org.jetbrains.kotlin.utils.addIfNotNull
 
 /**
  * Reports properties that are used before declaration, including properties accessed through private
@@ -101,7 +100,7 @@ private class PropertyUsageReporter(
 
     private fun declareIfProperty(member: PsiElement) {
         if (member is KtProperty) {
-            declaredProperties.addIfNotNull(allProperties[member.name])
+            allProperties[member.name]?.let { declaredProperties.add(it) }
         }
     }
 

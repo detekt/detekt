@@ -6,6 +6,7 @@ import dev.detekt.test.assertj.assertThat
 import dev.detekt.test.junit.KotlinCoreEnvironmentTest
 import dev.detekt.test.lintWithContext
 import dev.detekt.test.utils.KotlinEnvironmentContainer
+import dev.detekt.test.utils.resourceAsPath
 import org.junit.jupiter.api.Test
 
 private const val ADDITIONAL_OPERATOR_SET = "additionalOperatorSet"
@@ -1222,6 +1223,26 @@ class UnusedImportSpec(val env: KotlinEnvironmentContainer) {
             """.trimIndent()
 
         assertThat(subject.lintWithContext(env, mainFile, additionalFile)).isEmpty()
+    }
+    
+    @Test
+    fun `does not crash on an enum entry with a body from a compiled library`() {
+        // The jar contains `internal enum class Theme { LIGHT, DARK { override fun toString() = "dark" } }`
+        // compiled from Theme.kt with Kotlin 2.5.0 `kotlinc Theme.kt -d <jar>`, so the analysis API
+        // sees a deserialized enum entry instead of source.
+        val libraryEnvironment = KotlinEnvironmentContainer(
+            javaSourceRoots = emptyList(),
+            jvmClasspathRoots = listOf(resourceAsPath("compiled-internal-enum-with-body.jar")),
+        )
+        val code =
+            """
+            package app
+
+            import lib.Theme.DARK
+
+            val theme = DARK
+            """.trimIndent()
+        assertThat(subject.lintWithContext(libraryEnvironment, code, allowCompilationErrors = true)).isEmpty()
     }
 }
 

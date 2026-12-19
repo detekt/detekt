@@ -56,7 +56,8 @@ class NestedScopeFunctions(config: Config) :
 
     @Configuration(
         "Set of scope function names which add complexity. " +
-            "Function names have to be fully qualified. For example 'kotlin.apply'."
+            "Function names have to be fully qualified. For example 'kotlin.apply'. " +
+            "See the [function signature syntax](https://detekt.dev/docs/next/introduction/function-signatures)."
     )
     private val functions: List<FunctionMatcher> by config(DEFAULT_FUNCTIONS) {
         it.toSet().map(FunctionMatcher::fromFunctionSignature)

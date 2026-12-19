@@ -1,7 +1,7 @@
 package dev.detekt.rules.potentialbugs
 
 import com.intellij.openapi.project.Project
-import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.JavaPsiFacade
 import dev.detekt.api.ActiveByDefault
 import dev.detekt.api.Config
 import dev.detekt.api.Configuration
@@ -31,7 +31,6 @@ import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
 import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.classId
-import org.jetbrains.kotlin.load.java.createJavaClassFinder
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -119,10 +118,7 @@ class IgnoredReturnValue(config: Config) :
 
     @Configuration(
         "List of function signatures which should be ignored by this rule. " +
-            "Specifying fully-qualified function signature with name only (i.e. `java.time.LocalDate.now`) will " +
-            "ignore all function calls matching the name. Specifying fully-qualified function signature with " +
-            "parameters (i.e. `java.time.LocalDate.now(java.time.Clock)`) will ignore only function calls matching " +
-            "the name and parameters exactly."
+            "See the [function signature syntax](https://detekt.dev/docs/next/introduction/function-signatures)."
     )
     private val ignoreFunctionCall: List<FunctionMatcher> by config(emptyList<String>()) {
         it.map(FunctionMatcher::fromFunctionSignature)
@@ -146,7 +142,7 @@ class IgnoredReturnValue(config: Config) :
             val annotations = buildList {
                 addAll(symbol.annotations())
                 addAll(containingDeclaration.annotations())
-                addAll(containingDeclaration.javaPackageAnnotations(expression.resolveScope, expression.project))
+                addAll(containingDeclaration.javaPackageAnnotations(expression.project))
             }
 
             if (annotations.any { it in ignoreReturnValueAnnotations }) return
@@ -172,12 +168,16 @@ class IgnoredReturnValue(config: Config) :
         this?.annotations?.mapNotNull { it.classId }.orEmpty()
 
     @Suppress("ReturnCount")
-    private fun KaDeclarationSymbol?.javaPackageAnnotations(scope: GlobalSearchScope, project: Project): List<ClassId> {
+    private fun KaDeclarationSymbol?.javaPackageAnnotations(project: Project): List<ClassId> {
         val origin = (this as? KaClassSymbol)?.origin
         if (origin != KaSymbolOrigin.JAVA_SOURCE && origin != KaSymbolOrigin.JAVA_LIBRARY) return emptyList()
         val packageFqName = this.classId?.packageFqName ?: return emptyList()
-        val javaClassFinder = project.createJavaClassFinder(scope, null)
-        return javaClassFinder.findPackage(packageFqName)?.annotations?.mapNotNull { it.classId }.orEmpty()
+        return JavaPsiFacade.getInstance(project)
+            .findPackage(packageFqName.asString())
+            ?.annotations
+            ?.mapNotNull { it.qualifiedName }
+            ?.map { ClassId.fromString(it) }
+            .orEmpty()
     }
 
     context(_: KaSession)
