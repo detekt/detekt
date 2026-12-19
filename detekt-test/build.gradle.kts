@@ -9,7 +9,6 @@ dependencies {
     api(projects.detektTestUtils)
     api(libs.kotlin.analysisApiSurface)
     implementation(libs.kotlin.reflect)
-    implementation(libs.kotlin.analysisApiImplementation)
     implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 }
 
