@@ -1068,6 +1068,164 @@ class UnusedImportSpec(val env: KotlinEnvironmentContainer) {
     }
 
     @Test
+    fun `reports unused import with the same name as a local variable`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun localVariable(): Int {
+                val message = "local"
+                return message.length
+            }
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a parameter`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun parameter(message: String): Int = message.length
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a parameter passed as an argument`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun parameter(message: String) = println(message)
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a lambda parameter`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun lambdaParameter(): List<Int> = listOf("a").map { message -> message.length }
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a named argument`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            data class Issue(val message: String)
+
+            fun namedArgument(): Issue = Issue(message = "named")
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused aliased import with the same name as a parameter`() {
+        val mainFile =
+            """
+            import example.messages.message as msg
+
+            fun parameter(msg: String) = println(msg)
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a local function`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun localFunction(): String {
+                fun message() = "local"
+                return message()
+            }
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `reports unused import with the same name as a local class`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun localClass(): Any {
+                class message
+                val value: message = message()
+                return value
+            }
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE))
+            .singleElement()
+            .hasMessage("The import 'example.messages.message' is unused.")
+    }
+
+    @Test
+    fun `does not report import used alongside a local variable with the same name`() {
+        val mainFile =
+            """
+            import example.messages.message
+
+            fun localVariable(): Int {
+                val local = message()
+                val message = "local"
+                return message.length + local.length
+            }
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, MESSAGES_FILE)).isEmpty()
+    }
+
+    @Test
+    fun `does not report import of a class used through its constructor`() {
+        val mainFile =
+            """
+            import x.y.z.Foo
+
+            fun create() = Foo()
+            """.trimIndent()
+        val additionalFile =
+            """
+            package x.y.z
+
+            class Foo
+            """.trimIndent()
+
+        assertThat(subject.lintWithContext(env, mainFile, additionalFile)).isEmpty()
+    }
+
+    @Test
     fun `does not crash on an enum entry with a body from a compiled library`() {
         // The jar contains `internal enum class Theme { LIGHT, DARK { override fun toString() = "dark" } }`
         // compiled from Theme.kt with Kotlin 2.5.0 `kotlinc Theme.kt -d <jar>`, so the analysis API
@@ -1087,3 +1245,10 @@ class UnusedImportSpec(val env: KotlinEnvironmentContainer) {
         assertThat(subject.lintWithContext(libraryEnvironment, code, allowCompilationErrors = true)).isEmpty()
     }
 }
+
+private val MESSAGES_FILE =
+    """
+    package example.messages
+
+    fun message(): String = "hello"
+    """.trimIndent()
