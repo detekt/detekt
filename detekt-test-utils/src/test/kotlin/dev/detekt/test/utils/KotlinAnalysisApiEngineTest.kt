@@ -2,7 +2,7 @@ package dev.detekt.test.utils
 
 import dev.detekt.test.junit.KotlinAnalysisApiEngineTest
 import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.jetbrains.kotlin.config.AnalysisFlags
+import org.jetbrains.kotlin.config.AnalysisFlag
 import org.jetbrains.kotlin.config.ExplicitApiMode
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.junit.jupiter.api.RepeatedTest
@@ -102,7 +102,7 @@ class KotlinAnalysisApiEngineTest(val analysisApiEngine: KotlinAnalysisApiEngine
         LanguageVersionSettingsImpl(
             languageVersion = LanguageVersionSettingsImpl.DEFAULT.languageVersion,
             apiVersion = LanguageVersionSettingsImpl.DEFAULT.apiVersion,
-            analysisFlags = mapOf(AnalysisFlags.explicitApiMode to mode),
+            analysisFlags = mapOf(explicitApiMode to mode),
             specificFeatures = emptyMap(),
         )
 
@@ -146,3 +146,6 @@ class KotlinAnalysisApiEngineTest(val analysisApiEngine: KotlinAnalysisApiEngine
             .isInstanceOf(IllegalStateException::class.java)
     }
 }
+
+// This can be improved when https://youtrack.jetbrains.com/issue/KT-91823 is fixed
+private val explicitApiMode by AnalysisFlag.Delegates.ApiModeDisabledByDefault

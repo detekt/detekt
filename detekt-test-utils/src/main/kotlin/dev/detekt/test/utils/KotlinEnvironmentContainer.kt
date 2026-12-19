@@ -1,7 +1,8 @@
 package dev.detekt.test.utils
 
+import java.io.File
 import java.nio.file.Path
-import kotlin.script.experimental.jvm.util.classpathFromClassloader
+import kotlin.io.path.Path
 
 class KotlinEnvironmentContainer(val javaSourceRoots: List<Path>, val jvmClasspathRoots: List<Path>)
 
@@ -11,8 +12,7 @@ class KotlinEnvironmentContainer(val javaSourceRoots: List<Path>, val jvmClasspa
  * @param additionalJavaSourceRootPaths the optional Java source roots list.
  */
 fun createEnvironment(additionalJavaSourceRootPaths: List<Path> = emptyList()): KotlinEnvironmentContainer {
-    val classLoader = Thread.currentThread().contextClassLoader
-    val classpath = checkNotNull(classpathFromClassloader(classLoader)) { "We should always have a classpath" }
+    val classpath = System.getProperty("java.class.path").split(File.pathSeparatorChar).map { Path(it).toFile() }
     return KotlinEnvironmentContainer(
         javaSourceRoots = additionalJavaSourceRootPaths,
         jvmClasspathRoots = classpath.map { it.toPath() },
