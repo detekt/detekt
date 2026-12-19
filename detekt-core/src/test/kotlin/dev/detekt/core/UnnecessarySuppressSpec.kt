@@ -4,15 +4,23 @@ import dev.detekt.api.Issue
 import dev.detekt.api.Severity
 import dev.detekt.core.baseline.baselineId
 import dev.detekt.core.rules.createRuleProviders
-import dev.detekt.test.utils.compileContentForTest
+import dev.detekt.test.utils.compileForTest
 import dev.detekt.tooling.api.AnalysisMode
 import org.assertj.core.api.Assertions.assertThat
+import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.psi.KtFile
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.nio.file.Path
+import kotlin.io.path.writeText
 
 class UnnecessarySuppressSpec {
+    @TempDir
+    @Suppress("VarCouldBeVal")
+    private lateinit var tempDir: Path
+
     private val config = yamlConfigFromContent(
         """
             style:
@@ -47,7 +55,7 @@ class UnnecessarySuppressSpec {
             fun empty() {}
         """.trimIndent()
 
-        val issues = analyze(compileContentForTest(code))
+        val issues = analyze(sourceFile(code))
 
         assertThat(issues.map { it.ruleInstance.id })
             .containsExactlyInAnyOrder("UnnecessarySuppress", "EmptyFunctionBlock")
@@ -67,7 +75,7 @@ class UnnecessarySuppressSpec {
             }
         """.trimIndent()
 
-        val issues = analyze(compileContentForTest(code))
+        val issues = analyze(sourceFile(code))
 
         assertThat(issues.single().ruleInstance.id).isEqualTo("UnnecessarySuppress")
         assertThat(issues.single().location.source.line).isEqualTo(1)
@@ -83,7 +91,7 @@ class UnnecessarySuppressSpec {
             fun example() = Unit
         """.trimIndent()
 
-        assertThat(analyze(compileContentForTest(code))).isEmpty()
+        assertThat(analyze(sourceFile(code))).isEmpty()
     }
 
     @Test
@@ -96,7 +104,7 @@ class UnnecessarySuppressSpec {
             fun second() = Unit
         """.trimIndent()
 
-        val issues = analyze(compileContentForTest(code))
+        val issues = analyze(sourceFile(code))
 
         assertThat(issues.map { it.baselineId }).hasSize(2).doesNotHaveDuplicates()
     }
@@ -108,13 +116,13 @@ class UnnecessarySuppressSpec {
             fun example() = Unit
         """.trimIndent()
 
-        assertThat(analyze(compileContentForTest(code))).isEmpty()
+        assertThat(analyze(sourceFile(code))).isEmpty()
     }
 
     @Test
     fun `tracks used suppressions independently for each file in parallel`() {
-        val used = compileContentForTest("""@Suppress("EmptyFunctionBlock") fun foo() {}""", "Used.kt")
-        val unused = compileContentForTest("""@Suppress("EmptyFunctionBlock") fun bar() = Unit""", "Unused.kt")
+        val used = sourceFile("""@Suppress("EmptyFunctionBlock") fun foo() {}""", "Used.kt")
+        val unused = sourceFile("""@Suppress("EmptyFunctionBlock") fun bar() = Unit""", "Unused.kt")
 
         val issues = analyze(used, unused)
 
@@ -122,8 +130,15 @@ class UnnecessarySuppressSpec {
         assertThat(issues.single().location.path.fileName.toString()).isEqualTo("Unused.kt")
     }
 
+    private fun sourceFile(@Language("kotlin") code: String, name: String = "Test.kt"): KtFile {
+        val path = tempDir.resolve(name)
+        path.writeText(code)
+        return compileForTest(path)
+    }
+
     private fun analyze(vararg files: KtFile): List<Issue> =
         createProcessingSettings(config = config) {
+            project { basePath = tempDir }
             execution {
                 parallelAnalysis = files.size > 1
                 executorService = null
