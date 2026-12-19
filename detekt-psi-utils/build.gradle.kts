@@ -5,7 +5,6 @@ plugins {
 
 dependencies {
     implementation(libs.kotlin.analysisApiFirDiagnostics)
-    implementation(libs.kotlin.analysisApiImplementation)
     api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
     api(libs.kotlin.analysisApiSurface)
 
