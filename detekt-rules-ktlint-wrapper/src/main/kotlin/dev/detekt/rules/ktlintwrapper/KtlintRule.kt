@@ -1,8 +1,6 @@
 package dev.detekt.rules.ktlintwrapper
 
 import com.intellij.lang.ASTNode
-import com.intellij.psi.impl.source.JavaDummyElement
-import com.intellij.psi.impl.source.JavaDummyHolder
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -121,19 +119,16 @@ internal abstract class KtlintRule(config: Config, description: String) : Rule(c
     }
 
     private fun ASTNode.visitASTNodes() {
-        if (isNotDummyElement()) {
+        if (hasPsi()) {
             wrapping.beforeVisitChildNodes(this)
         }
         getChildren(null).forEach {
             it.visitASTNodes()
         }
-        if (isNotDummyElement()) {
+        if (hasPsi()) {
             wrapping.afterVisitChildNodes(this)
         }
     }
 
-    private fun ASTNode.isNotDummyElement(): Boolean {
-        val parent = this.psi?.parent
-        return parent !is JavaDummyHolder && parent !is JavaDummyElement
-    }
+    private fun ASTNode.hasPsi() = psi != null
 }
