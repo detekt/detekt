@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.analysis.api.expressions.isUsedAsExpression
 import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
-import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtExperimentalApi
 import org.jetbrains.kotlin.psi.KtExpression
@@ -67,7 +67,7 @@ class UnusedUnaryOperator(config: Config) :
             val operatorSymbol =
                 expression.operationReference.resolveSuccessfulSymbol() as? KaNamedFunctionSymbol ?: return
             val classId = operatorSymbol.callableId?.classId ?: return
-            if (!classId.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)) return
+            if (!classId.startsWith(Name.identifier("kotlin"))) return
             val message = "This '${parentOrSelf.text}' is not used"
             report(Finding(Entity.from(expression), message))
         }
