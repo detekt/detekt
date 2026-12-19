@@ -52,7 +52,6 @@ ec4j = { module = "org.ec4j.core:ec4j-core", version = "1.2.0" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version = "13.0" }
 jsr305 = { module = "com.google.code.findbugs:jsr305", version = "3.0.2" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin-analysisApi" }
-kotlinx-serializationCore = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version = "1.13.0" }
 kotlinx-coroutinesTest = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-html = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version = "0.12.0" }
 ktlint-ruleEngine = { module = "io.github.ktlint.core:ktlint-rule-engine-core", version.ref = "ktlint" }
