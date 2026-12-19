@@ -1224,7 +1224,7 @@ class UnusedImportSpec(val env: KotlinEnvironmentContainer) {
 
         assertThat(subject.lintWithContext(env, mainFile, additionalFile)).isEmpty()
     }
-    
+
     @Test
     fun `does not crash on an enum entry with a body from a compiled library`() {
         // The jar contains `internal enum class Theme { LIGHT, DARK { override fun toString() = "dark" } }`
