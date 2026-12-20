@@ -29,7 +29,8 @@ fun KtElement.isSuppressedBy(id: String, aliases: Set<String>, ruleSetId: RuleSe
         .filter { it.typeReference?.text in suppressionAnnotations }
         .flatMap { it.valueArguments }
         .mapNotNull {
-            it.getArgumentExpression()?.text?.toString() // Redundant toString() due to https://youtrack.jetbrains.com/issue/KT-93011
+            @Suppress("REDUNDANT_CALL_OF_CONVERSION_METHOD") // Redundant toString() due to https://youtrack.jetbrains.com/issue/KT-93011
+            it.getArgumentExpression()?.text?.toString()
         }
         .map { it.replace(detektSuppressionPrefixRegex, "") }
         .map { it.replace(QUOTES, "") }
