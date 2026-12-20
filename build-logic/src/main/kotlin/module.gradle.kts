@@ -114,3 +114,30 @@ java {
         }
     }
 }
+
+// These projects are still allowed to have kotlin-analysis-api-implementation on their compile classpath, until this is fixed: https://github.com/detekt/detekt/issues/9978
+val permittedProjectsForAaImplementation = setOf(
+    "detekt-cli",
+    "detekt-core",
+    "detekt-metrics",
+    "detekt-rules-style",
+)
+
+// These are runtime Analysis API dependencies that must not be used on the compile classpath (see https://youtrack.jetbrains.com/issue/KT-61404/Analysis-API-implement-proper-library-publishing-structure and https://youtrack.jetbrains.com/issue/KT-85528/Move-diagnostic-classes-out-of-analysis-api-fir)
+val runtimeOnlyAaDependencies = setOf(
+    "kotlin-analysis-api-implementation",
+    "kotlin-analysis-api-intellij-implementation-components",
+    "kotlin-analysis-api-standalone-implementation",
+)
+
+configurations.named("compileClasspath") {
+    resolutionStrategy.eachDependency {
+        if (
+            requested.group == "org.jetbrains.kotlin" &&
+            requested.name in runtimeOnlyAaDependencies &&
+            project.name !in permittedProjectsForAaImplementation
+        ) {
+            error("Usage of ${requested.group}:${requested.name} is forbidden in compileClasspath configuration.")
+        }
+    }
+}
