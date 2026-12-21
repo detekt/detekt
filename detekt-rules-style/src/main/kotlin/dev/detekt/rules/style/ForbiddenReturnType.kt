@@ -10,7 +10,9 @@ import dev.detekt.api.config
 import dev.detekt.api.valuesWithReason
 import dev.detekt.psi.isOverride
 import dev.detekt.psi.pathGlobToRegex
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.session.analyze
+import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
@@ -89,7 +91,8 @@ class ForbiddenReturnType(config: Config) :
         if (returnTypes.isEmpty() || declaration.isOverride()) return
 
         analyze(declaration) {
-            val forbiddenType = declaration.returnType.forbiddenType() ?: return@analyze
+            val forbiddenType = (declaration.symbol as? KaCallableSymbol)?.returnType?.forbiddenType()
+                ?: return@analyze
             val message = forbiddenType.reason?.let {
                 "The return type `${forbiddenType.original}` has been forbidden: $it"
             } ?: "The return type `${forbiddenType.original}` has been forbidden in the detekt config."
