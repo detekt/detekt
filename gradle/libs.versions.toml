@@ -72,7 +72,6 @@ kotlin-analysisApiIntellijApiSurfaceComponents = { module = "org.jetbrains.kotli
 kotlin-analysisApiImplementation = { module = "org.jetbrains.kotlin:kotlin-analysis-api-implementation", version.ref = "kotlin-analysisApi" }
 kotlin-analysisApiStandaloneImplementation = { module = "org.jetbrains.kotlin:kotlin-analysis-api-standalone-implementation", version.ref = "kotlin-analysisApi" }
 kotlin-analysisApiFirDiagnostics = { module = "org.jetbrains.kotlin:kotlin-analysis-api-fir-diagnostics", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApiIntellijImplementationComponents = { module = "org.jetbrains.kotlin:kotlin-analysis-api-intellij-implementation-components", version.ref = "kotlin-analysisApi" }
 
 # Add dummy lib references so Renovate auto updates the version. Only the version number is referenced in build scripts so Renovate will ignore these otherwise.
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
