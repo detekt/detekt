@@ -6,6 +6,8 @@ plugins {
 dependencies {
     compileOnly(projects.detektApi)
     compileOnly(projects.detektPsiUtils)
+    api(libs.kotlin.analysisApiSurface)
+    implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 
     testImplementation(projects.detektApi)
     testRuntimeOnly(projects.detektPsiUtils)

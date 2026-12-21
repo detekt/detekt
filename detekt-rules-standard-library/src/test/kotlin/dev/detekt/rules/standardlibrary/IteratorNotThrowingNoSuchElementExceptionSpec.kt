@@ -93,4 +93,24 @@ class IteratorNotThrowingNoSuchElementExceptionSpec {
         """.trimIndent()
         assertThat(subject.lint(code)).isEmpty()
     }
+
+    @Test
+    fun `does not report next() implementations delegating to a throwing stdlib call`() {
+        val code = """
+            class IteratorImplOk : Iterator<String> {
+                private val values = ArrayDeque<String>()
+
+                override fun hasNext(): Boolean = values.isNotEmpty()
+
+                override fun next(): String = values.removeFirst()
+            }
+
+            class ListIteratorImplOk(private val values: List<String>) : Iterator<String> {
+                override fun hasNext(): Boolean = values.isNotEmpty()
+
+                override fun next(): String = values.first()
+            }
+        """.trimIndent()
+        assertThat(subject.lint(code)).isEmpty()
+    }
 }

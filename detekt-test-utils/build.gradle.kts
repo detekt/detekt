@@ -4,13 +4,13 @@ plugins {
 }
 
 dependencies {
-    api(libs.kotlin.compiler)
-
-    implementation(projects.detektKotlinAnalysisApi)
-    implementation(projects.detektKotlinAnalysisApiStandalone)
     implementation(projects.detektParser)
     implementation(libs.jetbrains.annotations)
-    implementation(libs.kotlin.scriptingJvm)
+
+    api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
+    api(libs.kotlin.analysisApiSurface)
+    implementation(libs.kotlin.analysisApiStandaloneSurface)
+    runtimeOnly(libs.kotlin.analysisApiStandaloneImplementation)
 
     testImplementation(libs.assertj.core)
     testImplementation(projects.detektTestJunit)

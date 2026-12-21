@@ -39,6 +39,13 @@ import org.jetbrains.kotlin.psi.psiUtil.getSuperNames
  *         // ...
  *     }
  * }
+ *
+ * class MyListIterator(private val values: List<String>) : Iterator<String> {
+ *
+ *     override fun hasNext(): Boolean = values.isNotEmpty()
+ *
+ *     override fun next(): String = values.first()
+ * }
  * </compliant>
  */
 @ActiveByDefault(since = "1.2.0")
@@ -66,10 +73,15 @@ class IteratorNotThrowingNoSuchElementException(config: Config) :
     }
 
     private fun KtNamedDeclaration.throwsNoSuchElementExceptionThrown() =
-        anyDescendantOfType<KtThrowExpression> { isNoSuchElementExpression(it) }
+        anyDescendantOfType<KtThrowExpression> { isNoSuchElementExpression(it) } ||
+            anyDescendantOfType<KtCallExpression> { it.calleeExpression?.text in THROWING_STDLIB_CALLS }
 
     private fun isNoSuchElementExpression(expression: KtThrowExpression): Boolean {
         val calleeExpression = (expression.thrownExpression as? KtCallExpression)?.calleeExpression
         return calleeExpression?.text == "NoSuchElementException"
+    }
+
+    private companion object {
+        private val THROWING_STDLIB_CALLS = setOf("first", "last", "removeFirst", "removeLast", "single")
     }
 }

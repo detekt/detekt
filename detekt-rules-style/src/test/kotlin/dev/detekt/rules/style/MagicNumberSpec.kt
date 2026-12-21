@@ -325,6 +325,67 @@ class MagicNumberSpec {
     }
 
     @Nested
+    inner class `a negative hexadecimal or binary literal` {
+        private fun code(number: String) =
+            """
+                fun check(x: Int): Boolean {
+                    if (x > $number) return true
+                    return false
+                }
+            """.trimIndent()
+
+        @Test
+        fun `should be reported when it is negative hexadecimal`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0xFF"))).hasSize(1)
+        }
+
+        @Test
+        fun `should be reported when it is negative binary`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0b01001"))).hasSize(1)
+        }
+
+        @Test
+        fun `should not be reported when ignoredNumbers contains the negative literal`() {
+            val findings = MagicNumber(TestConfig(IGNORE_NUMBERS to listOf("-0xFF"))).lint(code("-0xFF"))
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `should be reported when there is whitespace after the minus sign`() {
+            assertThat(MagicNumber(Config.empty).lint(code("- 0xFF"))).hasSize(1)
+        }
+
+        @Test
+        fun `should be reported when there is whitespace after the minus sign and a short literal`() {
+            assertThat(MagicNumber(Config.empty).lint(code("- 0x10"))).hasSize(1)
+        }
+
+        @Test
+        fun `should not be reported when it is negative hexadecimal zero`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0x0"))).isEmpty()
+        }
+
+        @Test
+        fun `should not be reported when it is negative binary zero`() {
+            assertThat(MagicNumber(Config.empty).lint(code("-0b0"))).isEmpty()
+        }
+
+        @Test
+        fun `should be reported when it is Long MIN_VALUE expressed in hexadecimal`() {
+            // 0x8000_0000_0000_0000 exceeds Long.MAX_VALUE, so the snippet is not compilable Kotlin.
+            // The rule only parses the literal's text, which still exercises the signed toLong(radix) path.
+            val longCode =
+                """
+                    fun check(x: Long): Boolean {
+                        if (x > -0x8000_0000_0000_0000) return true
+                        return false
+                    }
+                """.trimIndent()
+            assertThat(MagicNumber(Config.empty).lint(longCode, compile = false)).hasSize(1)
+        }
+    }
+
+    @Nested
     inner class `an integer literal with underscores` {
         val code = "val myInt = 100_000"
 

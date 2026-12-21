@@ -3,8 +3,8 @@ agp = "9.5.3"
 coroutines = "1.11.0"
 jacoco = "0.8.16"
 junit = "6.1.3"
-kotlin-analysisApi = "2.4.10"
-ktlint = "1.8.0"
+kotlin-analysisApi = "2.5.0"
+ktlint = "2.0.0"
 slf4j = "2.0.20"
 
 [libraries]
@@ -12,8 +12,8 @@ slf4j = "2.0.20"
 # Gradle plugin remains compatible.
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 android-gradle-builtInKotlin-plugin = { module = "com.android.built-in-kotlin:com.android.built-in-kotlin.gradle.plugin", version.ref = "agp" }
-develocity-plugin = { module = "com.gradle.develocity:com.gradle.develocity.gradle.plugin", version = "4.6.1" }
-dokka-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version = "2.3.0" }
+develocity-plugin = { module = "com.gradle.develocity:com.gradle.develocity.gradle.plugin", version = "4.6.2" }
+dokka-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version = "2.3.1" }
 vanniktech-mavenPublish-plugin = { module = "com.vanniktech:gradle-maven-publish-plugin", version = "0.37.0" }
 # KGP version is decoupled from the Analysis API version and can be updated independently.
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version = "2.4.21" }
@@ -30,7 +30,7 @@ android-gradleApi = { module = "com.android.tools.build:gradle-api", version = "
 # we need to be on a newer version until KGP minimum version gets bumped higher (https://youtrack.jetbrains.com/issue/KT-84114)
 gradle-publicApi = { module = "org.gradle.experimental:gradle-public-api", version = "8.14.3" }
 github-api = { module = "org.kohsuke:github-api", version = "1.330" }
-jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version = "2.23.0" }
+jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version = "2.23.1" }
 
 # This represents the oldest JUnit version supported by detekt-test-junit.
 # This should only be updated when updating the minimum version supported by detekt-test-junit.
@@ -46,37 +46,32 @@ assertj-core = { module = "org.assertj:assertj-core", version = "3.27.7" }
 # Any update to the lower-bound version should also be reflected at renovate.json to lock this version.
 assertj-coreMinimum = { module = "org.assertj:assertj-core", version = "3.27.4" }
 classgraph = { module = "io.github.classgraph:classgraph", version = "5.0.3" }
-clikt-core = { module = "com.github.ajalt.clikt:clikt-core", version = "5.1.0" }
+clikt-core = { module = "com.github.ajalt.clikt:clikt-core", version = "5.2.1" }
+ec4j = { module = "org.ec4j.core:ec4j-core", version = "1.2.0" }
 # Version must align to dependency used by Kotlin on compile classpath due to our use of Gradle's consistent resolution
-jetbrains-annotations = { module = "org.jetbrains:annotations", version = "23.0.0" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version = "13.0" }
 jsr305 = { module = "com.google.code.findbugs:jsr305", version = "3.0.2" }
-kotlin-compiler = { module = "org.jetbrains.kotlin:kotlin-compiler", version.ref = "kotlin-analysisApi" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin-analysisApi" }
-kotlin-scriptingJvm = { module = "org.jetbrains.kotlin:kotlin-scripting-jvm", version.ref = "kotlin-analysisApi" }
-kotlinx-serializationCore = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version = "1.13.0" }
 kotlinx-coroutinesTest = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-html = { module = "org.jetbrains.kotlinx:kotlinx-html-jvm", version = "0.12.0" }
-ktlint-rulesetStandard = { module = "com.pinterest.ktlint:ktlint-ruleset-standard", version.ref = "ktlint"  }
+ktlint-ruleEngine = { module = "io.github.ktlint.core:ktlint-rule-engine-core", version.ref = "ktlint" }
+ktlint-rulesetStandard = { module = "io.github.ktlint.core:ktlint-ruleset-standard", version.ref = "ktlint" }
 opentest4j = { module = "org.opentest4j:opentest4j", version = "1.3.0" }
 sarif4k = { module = "io.github.detekt.sarif4k:sarif4k", version = "0.8.0" }
-semver4j = { module = "org.semver4j:semver4j", version = "6.1.0" }
+semver4j = { module = "org.semver4j:semver4j", version = "6.2.0" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4j" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
 snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version = "3.2" }
 
-# Kotlin Analysis API artifacts
-kotlin-analysisApiPlatformInterface = { module = "org.jetbrains.kotlin:analysis-api-platform-interface-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApiK2 = { module = "org.jetbrains.kotlin:analysis-api-k2-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApi = { module = "org.jetbrains.kotlin:analysis-api-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApiStandalone = { module = "org.jetbrains.kotlin:analysis-api-standalone-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-lowLevelApiFir = { module = "org.jetbrains.kotlin:low-level-api-fir-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-symbolLightClasses = { module = "org.jetbrains.kotlin:symbol-light-classes-for-ide", version.ref = "kotlin-analysisApi" }
-kotlin-analysisApiImplBase = { module = "org.jetbrains.kotlin:analysis-api-impl-base-for-ide", version.ref = "kotlin-analysisApi" }
-# Should be possible to remove when https://youtrack.jetbrains.com/issue/KT-81457 fixed
-kotlinx-coroutinesCore-intellij = { module = "org.jetbrains.intellij.deps.kotlinx:kotlinx-coroutines-core", version = "1.11.0-intellij-1" }
-# Can likely be removed in future - https://youtrack.jetbrains.com/issue/KT-73751/Analysis-API-Caffeine-dependency
-caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version = "2.9.3" }
+## Can use on compile classpath (see https://youtrack.jetbrains.com/issue/KT-61404/Analysis-API-implement-proper-library-publishing-structure)
+kotlin-analysisApiSurface = { module = "org.jetbrains.kotlin:kotlin-analysis-api-surface", version.ref = "kotlin-analysisApi" }
+kotlin-analysisApiStandaloneSurface = { module = "org.jetbrains.kotlin:kotlin-analysis-api-standalone-surface", version.ref = "kotlin-analysisApi" }
+kotlin-analysisApiIntellijApiSurfaceComponents = { module = "org.jetbrains.kotlin:kotlin-analysis-api-intellij-api-surface-components", version.ref = "kotlin-analysisApi" }
+## Should only be on runtime classpath (see https://youtrack.jetbrains.com/issue/KT-61404/Analysis-API-implement-proper-library-publishing-structure and https://youtrack.jetbrains.com/issue/KT-85528/Move-diagnostic-classes-out-of-analysis-api-fir)
+kotlin-analysisApiImplementation = { module = "org.jetbrains.kotlin:kotlin-analysis-api-implementation", version.ref = "kotlin-analysisApi" }
+kotlin-analysisApiStandaloneImplementation = { module = "org.jetbrains.kotlin:kotlin-analysis-api-standalone-implementation", version.ref = "kotlin-analysisApi" }
+kotlin-analysisApiFirDiagnostics = { module = "org.jetbrains.kotlin:kotlin-analysis-api-fir-diagnostics", version.ref = "kotlin-analysisApi" }
 
 # Add dummy lib references so Renovate auto updates the version. Only the version number is referenced in build scripts so Renovate will ignore these otherwise.
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }

@@ -84,13 +84,13 @@ class EmptyClassBlockSpec {
             }
         """.trimIndent()
         assertThat(
-            subject.lint(code, languageVersionSettings = companionBlocksAndExtensionsEnabled)
+            subject.lint(code, languageVersionSettings = companionBlocksEnabled)
         ).isEmpty()
     }
 }
 
-private val companionBlocksAndExtensionsEnabled = LanguageVersionSettingsImpl(
+private val companionBlocksEnabled = LanguageVersionSettingsImpl(
     languageVersion = LanguageVersionSettingsImpl.DEFAULT.languageVersion,
     apiVersion = LanguageVersionSettingsImpl.DEFAULT.apiVersion,
-    specificFeatures = mapOf(LanguageFeature.CompanionBlocksAndExtensions to LanguageFeature.State.ENABLED),
+    specificFeatures = mapOf(LanguageFeature.CompanionBlocks to LanguageFeature.State.ENABLED),
 )

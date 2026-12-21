@@ -92,6 +92,7 @@ class StyleGuideProvider : DefaultRuleSetProvider {
                 ::UnderscoresInNumericLiterals,
                 ::UseIfInsteadOfWhen,
                 ::RedundantConstructorKeyword,
+                ::RedundantExplicitOperatorCall,
                 ::RedundantExplicitType,
                 ::CollapseAnnotationUseSiteTargets,
                 ::UseArrayLiteralsInAnnotations,

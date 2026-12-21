@@ -5,16 +5,16 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
+import dev.detekt.psi.getCalleeExpressionIfAny
 import dev.detekt.psi.hasAnnotation
 import dev.detekt.rules.coroutines.utils.isCoroutineScope
 import dev.detekt.rules.coroutines.utils.isCoroutinesFlow
-import org.jetbrains.kotlin.analysis.api.KaContextParameterApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.expressionType
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
+import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.resolution.singleFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.anyDescendantOfType
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
-import org.jetbrains.kotlin.resolve.calls.util.getCalleeExpressionIfAny
 
 /**
  * Detect coroutine launches from `@Test` functions outside a `runTest` block.
@@ -72,7 +71,6 @@ class CoroutineLaunchedInTestWithoutRunTest(config: Config) :
         }
     }
 
-    @OptIn(KaContextParameterApi::class)
     context(_: KaSession)
     private fun KtNamedFunction.runsInRunTestBlock(): Boolean =
         bodyExpression?.resolveToCall()?.singleFunctionCallOrNull()?.symbol?.callableId == RUN_TEST_CALLABLE_ID
@@ -89,7 +87,6 @@ class CoroutineLaunchedInTestWithoutRunTest(config: Config) :
 class FunCoroutineLaunchesTraverseHelper {
     val exploredFunctionsCache = mutableMapOf<KtNamedFunction, Boolean>()
 
-    @OptIn(KaContextParameterApi::class)
     context(_: KaSession)
     fun isFunctionLaunchingCoroutines(initialFunction: KtNamedFunction): Boolean {
         val traversedFunctions = mutableSetOf<KtNamedFunction>()
@@ -130,7 +127,6 @@ class FunCoroutineLaunchesTraverseHelper {
         return traversedFunctions.any { exploredFunctionsCache[it] == true }
     }
 
-    @OptIn(KaContextParameterApi::class)
     context(_: KaSession)
     private fun KtNamedFunction.isLaunchingCoroutine() =
         anyDescendantOfType<KtDotQualifiedExpression> {

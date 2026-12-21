@@ -563,7 +563,7 @@ class IgnoredReturnValueSpec {
                         1
                     } else {
                         returnsInt()
-                    }.plus(1)
+                    }.toLong()
                 }
             """.trimIndent()
             val findings = subject.lintWithContext(env, code)
@@ -586,7 +586,7 @@ class IgnoredReturnValueSpec {
                     } else {
                         returnsInt()
                         2
-                    }.plus(1)
+                    }.toLong()
                 }
             """.trimIndent()
             val findings = subject.lintWithContext(env, code)
@@ -1099,6 +1099,247 @@ class IgnoredReturnValueSpec {
                 }
             """.trimIndent()
             val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+    }
+
+    @Nested
+    @KotlinCoreEnvironmentTest
+    inner class `functions and operators whose result is always checked`(private val env: KotlinEnvironmentContainer) {
+        private val subject = IgnoredReturnValue(Config.empty)
+
+        @Test
+        fun `reports when the result of toString, hashCode or equals is ignored`() {
+            val code = """
+                fun foo(a: Any, b: Any) {
+                    a.toString()
+                    a.hashCode()
+                    a.equals(b)
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).hasSize(3)
+            assertThat(findings[0]).hasStartSourceLocation(2, 7)
+            assertThat(findings[0]).hasMessage("The call toString is returning a value that is ignored.")
+            assertThat(findings[1]).hasStartSourceLocation(3, 7)
+            assertThat(findings[2]).hasStartSourceLocation(4, 7)
+        }
+
+        @Test
+        fun `reports when the result of an operator function called by name is ignored`() {
+            val code = """
+                fun foo(a: List<Int>, b: Comparable<Int>) {
+                    a.plus(1)
+                    a.contains(1)
+                    a.get(0)
+                    b.compareTo(1)
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).hasSize(4)
+        }
+
+        @Test
+        fun `does not report a function named like an operator that is not an operator`() {
+            val code = """
+                class Counter {
+                    var count = 0
+                    fun plus(amount: Int): Int {
+                        count += amount
+                        return count
+                    }
+                }
+
+                fun foo(counter: Counter) {
+                    counter.plus(1)
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report Java methods that are only callable like an operator`() {
+            val code = """
+                import java.util.concurrent.Future
+                import java.util.concurrent.TimeUnit
+                import java.util.concurrent.atomic.AtomicInteger
+
+                fun foo(future: Future<Int>, counter: AtomicInteger, local: ThreadLocal<Int>) {
+                    future.get()
+                    future.get(1, TimeUnit.SECONDS)
+                    counter.get()
+                    local.get()
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `reports when the result of a comparison is ignored`() {
+            val code = """
+                fun foo(a: Boolean, b: Boolean, c: Int, d: Int) {
+                    a != b
+                    a == b
+                    a === b
+                    a !== b
+                    c < d
+                    c >= d
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).hasSize(6)
+            assertThat(findings[0]).hasStartSourceLocation(2, 5)
+            assertThat(findings[0]).hasMessage("The operator != is returning a value that is ignored.")
+        }
+
+        @Test
+        fun `reports when the result of an arithmetic, logical or containment operator is ignored`() {
+            val code = """
+                fun foo(a: Int, b: Int, c: Boolean, d: Boolean, list: List<Int>) {
+                    a + b
+                    a - b
+                    a * b
+                    a / b
+                    a % b
+                    c && d
+                    c || d
+                    a in list
+                    a !in list
+                    list[0]
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).hasSize(10)
+        }
+
+        @Test
+        fun `reports when the ignored result is the last statement of a lambda returning Unit`() {
+            val code = """
+                fun foo(list: List<Int>) {
+                    list.forEach { it == 1 }
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).hasSize(1)
+        }
+
+        @Test
+        fun `does not report when the result is used`() {
+            val code = """
+                fun foo(a: Int, b: Int, list: List<Int>): Boolean {
+                    val sum = a + b
+                    if (a == b) println(sum)
+                    println(list[0].toString())
+                    require(a in list)
+                    list.filter { it != a }
+                        .forEach { println(it) }
+                    return a < b && list.contains(b)
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report assignments`() {
+            val code = """
+                fun foo(list: MutableList<Int>, map: MutableMap<String, Int>) {
+                    var a = 1
+                    a += 2
+                    a = a + 1
+                    list[0] = 1
+                    list[0] += 1
+                    list[0]++
+                    map["key"] = 1
+                    list += 2
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report an operator result that is invoked`() {
+            val code = """
+                fun foo(handlers: List<() -> Unit>) {
+                    handlers[0]()
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `reports an operator result returned from an ignored scope function`() {
+            val code = """
+                fun foo(a: Int, b: Int, list: List<Int>) {
+                    a.let { it == b }
+                    run { list[0] }
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).hasSize(2)
+            assertThat(findings[0]).hasStartSourceLocation(2, 13)
+            assertThat(findings[1]).hasStartSourceLocation(3, 11)
+        }
+
+        @Test
+        fun `does not report an operator that returns Unit`() {
+            val code = """
+                class Builder {
+                    operator fun plus(value: String) {
+                        println(value)
+                    }
+                }
+
+                fun foo(builder: Builder) {
+                    builder + "text"
+                    builder.plus("text")
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report an operator annotated with _@CanIgnoreReturnValue_`() {
+            val code = """
+                package foo
+
+                annotation class CanIgnoreReturnValue
+
+                class Builder {
+                    @CanIgnoreReturnValue
+                    operator fun plus(value: String): Builder = this
+                }
+
+                fun foo(builder: Builder) {
+                    builder + "text"
+                    builder.plus("text")
+                }
+            """.trimIndent()
+            val findings = subject.lintWithContext(env, code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report an operator function in ignoreFunctionCall`() {
+            val code = """
+                package foo
+
+                class Builder {
+                    operator fun plus(value: String): Builder = this
+                }
+
+                fun foo(builder: Builder) {
+                    builder + "text"
+                    builder.plus("text")
+                }
+            """.trimIndent()
+            val rule = IgnoredReturnValue(TestConfig("ignoreFunctionCall" to listOf("foo.Builder.plus")))
+            val findings = rule.lintWithContext(env, code)
             assertThat(findings).isEmpty()
         }
     }

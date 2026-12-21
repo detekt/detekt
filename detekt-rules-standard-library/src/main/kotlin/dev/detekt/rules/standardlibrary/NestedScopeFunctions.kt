@@ -9,14 +9,13 @@ import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import dev.detekt.api.config
 import dev.detekt.psi.FunctionMatcher
-import org.jetbrains.kotlin.analysis.api.KaContextParameterApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.components.allOverriddenSymbols
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.resolution.singleFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.allOverriddenSymbols
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 
@@ -57,7 +56,8 @@ class NestedScopeFunctions(config: Config) :
 
     @Configuration(
         "Set of scope function names which add complexity. " +
-            "Function names have to be fully qualified. For example 'kotlin.apply'."
+            "Function names have to be fully qualified. For example 'kotlin.apply'. " +
+            "See the [function signature syntax](https://detekt.dev/docs/next/introduction/function-signatures)."
     )
     private val functions: List<FunctionMatcher> by config(DEFAULT_FUNCTIONS) {
         it.toSet().map(FunctionMatcher::fromFunctionSignature)
@@ -117,7 +117,6 @@ class NestedScopeFunctions(config: Config) :
         private fun KtCallExpression.isScopeFunction(): Boolean =
             analyze(this) { callableSymbols()?.any { it.matchesScopeFunction() } ?: false }
 
-        @OptIn(KaContextParameterApi::class)
         context(_: KaSession)
         private fun KtCallExpression.callableSymbols() =
             resolveToCall()?.singleFunctionCallOrNull()?.let {

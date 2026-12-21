@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.psi.psiUtil.PsiChildRange
 import org.jetbrains.kotlin.psi.psiUtil.allChildren
 import org.jetbrains.kotlin.psi.psiUtil.isPrivate
 import org.jetbrains.kotlin.psi.psiUtil.isPropertyParameter
-import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
+import java.util.Locale
 
 /**
  * This rule will report any class, function or constructor with KDoc that does not match the declaration signature.
@@ -86,7 +86,7 @@ class OutdatedDocumentation(config: Config) :
     private val exhaustive: Boolean by config(true)
 
     private inline val DeclarationType.displayName
-        get() = this.name.toLowerCaseAsciiOnly()
+        get() = this.name.lowercase(Locale.ROOT)
 
     override fun visitClass(klass: KtClass) {
         super.visitClass(klass)
