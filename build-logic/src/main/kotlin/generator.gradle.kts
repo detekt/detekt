@@ -20,6 +20,7 @@ project.plugins.withId("org.jetbrains.kotlin.jvm") {
 
     val generateConfig = tasks.register<JavaExecCacheable>("generateConfig") {
         inputs.files(kotlinDirs)
+            .withPathSensitivity(PathSensitivity.RELATIVE)
         outputs.dir(generatedDetektDir)
 
         classpath = files(detektGeneratorClasspath)
@@ -74,9 +75,11 @@ project.plugins.withId("org.jetbrains.kotlin.jvm") {
     if (extension.addConfigToResources.get()) {
         tasks.named("processResources").configure {
             inputs.files(copyConfigToResources)
+                .withPathSensitivity(PathSensitivity.RELATIVE)
         }
         tasks.named("sourcesJar").configure {
             inputs.files(copyConfigToResources)
+                .withPathSensitivity(PathSensitivity.RELATIVE)
         }
     }
 }

@@ -318,7 +318,35 @@ class OutdatedDocumentationSpec {
                 )
             """.trimIndent()
             assertThat(subject.lint(incorrectDeclarationsOrder)).singleElement()
-                .hasMessage("@param b doesn't have corresponding public declaration.")
+                .hasMessage("Documentation of c is missing.")
+        }
+
+        @Test
+        fun `should not report when matching param is documented in private primary constructor`() {
+            val code = """
+                /**
+                 * Doc
+                 * @param value The value to store.
+                 */
+                class Primary private constructor(value: String) {
+                    val storedValue = value
+                }
+            """.trimIndent()
+            assertThat(subject.lint(code)).isEmpty()
+            assertThat(OutdatedDocumentation(TestConfig("exhaustive" to false)).lint(code)).isEmpty()
+        }
+
+        @Test
+        fun `should not report when all properties and params are documented in internal primary constructor`() {
+            val code = """
+                /**
+                 * Doc
+                 * @property a desc
+                 * @param b desc
+                 */
+                class A internal constructor(val a: String, b: Int)
+            """.trimIndent()
+            assertThat(subject.lint(code)).isEmpty()
         }
 
         @Test

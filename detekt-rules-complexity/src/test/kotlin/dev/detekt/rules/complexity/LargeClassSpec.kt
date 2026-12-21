@@ -42,6 +42,32 @@ class LargeClassSpec {
     }
 
     @Test
+    fun `should not count KDoc lines in classes`() {
+        val code = """
+            /**
+             * Class KDoc.
+             */
+            class Sample {
+                /** One-line KDoc. */
+                fun b(): Int {
+                    return 2
+                }
+
+                /**
+                 * Multi-line KDoc.
+                 */
+                fun c(): Int {
+                    return 3
+                }
+            }
+        """.trimIndent()
+
+        val rule = subject(allowedLines = 10)
+
+        assertThat(rule.lint(code)).isEmpty()
+    }
+
+    @Test
     fun `should not report anything in files without classes`() {
         val code = """
             val i = 0

@@ -1,0 +1,195 @@
+---
+title: Performance Rule Set
+sidebar: home_sidebar
+keywords: [rules, performance]
+permalink: performance.html
+toc: true
+folder: documentation
+---
+Rule Set ID: `performance`
+
+The performance rule set analyzes code for potential performance problems.
+
+### SpreadOperator
+
+In most cases using a spread operator causes a full copy of the array to be created before calling a method.
+This has a very high performance penalty. Benchmarks showing this performance penalty can be seen here:
+[Exploring Kotlin Hidden Costs - Part 1](https://bladecoder.medium.com/exploring-kotlins-hidden-costs-part-1-fbb9935d9b62)
+[Exploring Kotlin Hidden Costs - Part 2](https://bladecoder.medium.com/exploring-kotlins-hidden-costs-part-2-324a4a50b70)
+[Exploring Kotlin Hidden Costs - Part 3](https://bladecoder.medium.com/exploring-kotlins-hidden-costs-part-3-3bf6e0dbf0a4)
+
+The Kotlin compiler since v1.1.60 has an optimization that skips the array copy when an array constructor
+function is used to create the arguments that are passed to the vararg parameter. This case will not be flagged
+by the rule since it doesn't suffer the performance penalty of an array copy.
+
+**Active by default**: Yes - Since v1.0.0
+
+**Requires Type Resolution**
+
+#### Noncompliant Code:
+
+```kotlin
+val strs = arrayOf("value one", "value two")
+val foo = bar(*strs)
+
+fun bar(vararg strs: String) {
+    strs.forEach { println(it) }
+}
+```
+
+#### Compliant Code:
+
+```kotlin
+// array copy skipped in this case since Kotlin 1.1.60
+val foo = bar(*arrayOf("value one", "value two"))
+
+// array not passed so no array copy is required
+val foo2 = bar("value one", "value two")
+
+fun bar(vararg strs: String) {
+    strs.forEach { println(it) }
+}
+```
+
+### UnnecessaryInitOnArray
+
+Flags array constructors that use lambda builders returning the same default value when
+the default initialization would produce the same result.
+
+Using lambda builders like `IntArray(10) { 0 }` creates unnecessary overhead compared to
+`IntArray(10)` when the lambda returns the default value. The lambda version creates the array
+and then runs a loop to set each element to the same default value, while the constructor
+without lambda directly creates an array with default values.
+
+**Active by default**: No
+
+#### Noncompliant Code:
+
+```kotlin
+val a = IntArray(10) { 0 }
+val b = FloatArray(10) { 0F }
+val c = LongArray(10) { 0L }
+val d = BooleanArray(10) { false }
+val e = CharArray(10) { '\u0000' }
+```
+
+#### Compliant Code:
+
+```kotlin
+val a = IntArray(10)
+val b = FloatArray(10)
+val c = LongArray(10)
+val d = BooleanArray(10)
+val e = CharArray(10)
+
+// with side effect(s)
+val k = IntArray(10) {
+    println("Some side-effect")
+    0
+}
+```
+
+### UnnecessaryPartOfBinaryExpression
+
+This rule applies to unnecessary binary expressions, including those in `if` and `when` conditions, as well as all predicates.
+Binary expressions with `||` and `&&` operator are checked.
+
+**Active by default**: No
+
+#### Noncompliant Code:
+
+```kotlin
+val foo = true
+val bar = true
+
+if (foo || bar || foo) {
+}
+```
+
+#### Compliant Code:
+
+```kotlin
+val foo = true
+if (foo) {
+}
+```
+
+### UnnecessarySubjectlessWhen
+
+Detects subjectless `when` expressions with type checks against one stable value that can be
+rewritten as a subject `when` and compiled as a JVM invokedynamic type switch.
+
+A subject `when` evaluates its subject once and supports type and `null` labels. This rule only
+reports checks against stable references, avoiding suggestions that could change behavior by
+evaluating a getter or function call fewer times.
+
+**Active by default**: No
+
+**Requires Type Resolution**
+
+#### Noncompliant Code:
+
+```kotlin
+fun classify(value: Any?) = when {
+    value is String -> 1
+    value is Number -> 2
+    value == null -> 3
+    else -> 4
+}
+```
+
+#### Compliant Code:
+
+```kotlin
+fun classify(value: Any?) = when (value) {
+    is String -> 1
+    is Number -> 2
+    null -> 3
+    else -> 4
+}
+```
+
+### UnnecessaryTemporaryInstantiation
+
+Avoid temporary objects when converting primitive types to String. This has a performance penalty when compared
+to using primitive types directly.
+To solve this issue, remove the wrapping type.
+
+**Active by default**: Yes - Since v1.0.0
+
+#### Noncompliant Code:
+
+```kotlin
+val i = Integer(1).toString() // temporary Integer instantiation just for the conversion
+```
+
+#### Compliant Code:
+
+```kotlin
+val i = Integer.toString(1)
+```
+
+### UnnecessaryTypeCasting
+
+Reports cast of unnecessary type casting. Cases like this can be
+replaced with type checking for performance reasons.
+
+**Active by default**: No
+
+#### Noncompliant Code:
+
+```kotlin
+fun foo() {
+    val objList: List<Any> = emptyList()
+    objList.any { it as? String != null }
+}
+```
+
+#### Compliant Code:
+
+```kotlin
+fun foo() {
+    val objList: List<Any> = emptyList()
+    objList.any { it is String }
+}
+```

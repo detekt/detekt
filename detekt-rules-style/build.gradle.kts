@@ -8,6 +8,10 @@ dependencies {
     compileOnly(projects.detektMetrics)
     compileOnly(projects.detektPsiUtils)
 
+    implementation(libs.kotlin.analysisApiImplementation)
+    api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
+    api(libs.kotlin.analysisApiSurface)
+
     testImplementation(projects.detektApi)
     testRuntimeOnly(projects.detektPsiUtils)
     testRuntimeOnly(projects.detektMetrics)

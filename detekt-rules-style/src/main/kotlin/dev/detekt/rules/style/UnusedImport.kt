@@ -10,14 +10,18 @@ import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import dev.detekt.api.config
 import dev.detekt.psi.isPartOf
-import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.analysis.api.analyze
-import org.jetbrains.kotlin.analysis.api.impl.base.references.KaBaseSimpleNameReference
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
+import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbols
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolLocation
+import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocTag
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtDeclaration
@@ -27,6 +31,7 @@ import org.jetbrains.kotlin.psi.KtImportList
 import org.jetbrains.kotlin.psi.KtPackageDirective
 import org.jetbrains.kotlin.psi.KtReferenceExpression
 import org.jetbrains.kotlin.psi.psiUtil.getChildrenOfType
+import org.jetbrains.kotlin.psi.psiUtil.getQualifiedElementSelector
 import org.jetbrains.kotlin.psi.psiUtil.isDotReceiver
 
 /**
@@ -60,24 +65,30 @@ class UnusedImport(config: Config) :
         private val namedReferencesInKDoc = mutableSetOf<String>()
 
         private val namedReferencesAsString: Set<String> by lazy {
-            namedReferences.mapTo(mutableSetOf()) { it.text.trim('`') }
+            importableNamedReferences.keys.mapTo(mutableSetOf()) { it.text.trim('`') }
         }
         private val staticReferencesAsString: Set<String> by lazy {
-            staticReferences.mapTo(mutableSetOf()) { it.text.trim('`') }
+            staticReferences
+                .filterNot { it.isNeverImported() }
+                .mapTo(mutableSetOf()) { it.text.trim('`') }
+        }
+        private val importableNamedReferences: Map<KtReferenceExpression, Set<FqName>> by lazy {
+            namedReferences
+                .mapNotNull { reference -> reference.importFqNamesOrNull()?.let { reference to it } }
+                .toMap()
         }
         private val fqNames: Set<FqName> by lazy {
-            namedReferences.flatMapTo(mutableSetOf()) { it.fqNamesOrEmpty() }
+            importableNamedReferences.values.flatMapTo(mutableSetOf()) { it }
         }
 
         /**
-         * All [namedReferences] whose [KtReferenceExpression.fqNamesOrEmpty] cannot be resolved
-         * mapped to their text. String matches to such references shouldn't be marked as unused
-         * imports since they could match the unknown value being imported.
+         * Texts of the [namedReferences] that can refer to an import but have no known fully qualified name.
+         * An import with the same name counts as used, because the reference can refer to it.
          */
         @Suppress("DocumentationOverPrivateProperty")
         private val unresolvedNamedReferencesAsString: Set<String> by lazy {
-            namedReferences.mapNotNullTo(mutableSetOf()) {
-                if (it.fqNamesOrEmpty().isEmpty()) it.text.trim('`') else null
+            importableNamedReferences.mapNotNullTo(mutableSetOf()) { (reference, fqNames) ->
+                if (fqNames.isEmpty()) reference.text.trim('`') else null
             }
         }
 
@@ -88,7 +99,7 @@ class UnusedImport(config: Config) :
                 if (aliasName in (namedReferencesInKDoc + namedReferencesAsString)) return false
                 val identifier = identifier()
                 if (identifier in namedReferencesInKDoc || identifier in staticReferencesAsString) return false
-                val fqNameUsed = importPath?.fqName in fqNames
+                val fqNameUsed = importPath?.fqName in fqNames || resolvedImportFqNames().any { it in fqNames }
                 val unresolvedNameUsed = identifier in unresolvedNamedReferencesAsString
 
                 return !fqNameUsed && !unresolvedNameUsed
@@ -165,15 +176,22 @@ class UnusedImport(config: Config) :
         @Suppress("ClassOrdering")
         private val KaSymbol.fqNamesForImport: Set<FqName>
             get() = when (this) {
-                is KaClassLikeSymbol ->
-                    setOfNotNull(
-                        when {
-                            this is KaClassSymbol && classKind == KaClassKind.COMPANION_OBJECT ->
-                                classId?.outerClassId
-
-                            else -> classId
-                        }?.asSingleFqName()
-                    )
+                is KaClassLikeSymbol -> {
+                    val id = classId
+                    if (id == null) {
+                        // Enum entries from compiled libraries are class-like symbols without a
+                        // ClassId; reading their classKind throws because an entry is callable.
+                        emptySet()
+                    } else {
+                        val fqName =
+                            if (this is KaClassSymbol && classKind == KaClassKind.COMPANION_OBJECT) {
+                                id.outerClassId
+                            } else {
+                                id
+                            }
+                        setOfNotNull(fqName?.asSingleFqName())
+                    }
+                }
 
                 is KaCallableSymbol -> callableFqNamesForImport()
 
@@ -193,16 +211,33 @@ class UnusedImport(config: Config) :
             return setOfNotNull(callableFqName, companionCallableFqName)
         }
 
-        @OptIn(KaImplementationDetail::class)
-        private fun KtReferenceExpression.fqNamesOrEmpty(): Set<FqName> =
+        private fun KtReferenceExpression.importFqNamesOrNull(): Set<FqName>? =
             analyze(this) {
-                @Suppress("DEPRECATION")
-                // Replace with 'resolveSymbol()?.fqNamesForImport.orEmpty()` when it starts working in a future Kotlin/AA release
-                (this@fqNamesOrEmpty.reference as? KaBaseSimpleNameReference)
-                    ?.resolveToSymbol()
-                    ?.fqNamesForImport
-                    .orEmpty()
+                @OptIn(KaExperimentalApi::class)
+                val symbol = resolveSuccessfulSymbol()
+                if (symbol.isNeverImported()) null else symbol?.fqNamesForImport.orEmpty()
             }
+
+        private fun KtReferenceExpression.isNeverImported(): Boolean =
+            analyze(this) {
+                @OptIn(KaExperimentalApi::class)
+                resolveSuccessfulSymbol().isNeverImported()
+            }
+
+        private fun KaSymbol?.isNeverImported(): Boolean =
+            this is KaValueParameterSymbol ||
+                this is KaTypeParameterSymbol ||
+                this?.location == KaSymbolLocation.LOCAL
+
+        @OptIn(KaExperimentalApi::class)
+        private fun KtImportDirective.resolvedImportFqNames(): Set<FqName> {
+            val selector =
+                importedReference?.getQualifiedElementSelector() as? KtReferenceExpression
+                    ?: return emptySet()
+            return analyze(selector) {
+                selector.resolveSuccessfulSymbols().flatMapTo(mutableSetOf()) { it.fqNamesForImport }
+            }
+        }
     }
 
     companion object {

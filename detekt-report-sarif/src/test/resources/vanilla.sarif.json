@@ -94,6 +94,10 @@
                 "enabled": true,
                 "level": "error"
               },
+              "help": {
+                "markdown": "Description A\n\n[Documentation](http://example.org/TestSmellA)",
+                "text": "Description A\n\nDocumentation: http://example.org/TestSmellA"
+              },
               "helpUri": "http://example.org/TestSmellA",
               "id": "detekt.RuleSet1.TestSmellA",
               "name": "TestSmellA",
@@ -105,6 +109,10 @@
               "defaultConfiguration": {
                 "enabled": true,
                 "level": "warning"
+              },
+              "help": {
+                "markdown": "Description B\n\n[Documentation](http://example.org/TestSmellB)",
+                "text": "Description B\n\nDocumentation: http://example.org/TestSmellB"
               },
               "helpUri": "http://example.org/TestSmellB",
               "id": "detekt.RuleSet2.TestSmellB",
@@ -118,6 +126,10 @@
                 "enabled": false,
                 "level": "note"
               },
+              "help": {
+                "markdown": "Description C\n\n[Documentation](http://example.org/TestSmellC)",
+                "text": "Description C\n\nDocumentation: http://example.org/TestSmellC"
+              },
               "helpUri": "http://example.org/TestSmellC",
               "id": "detekt.RuleSet2.TestSmellC",
               "name": "TestSmellC",
@@ -130,6 +142,10 @@
                 "enabled": false,
                 "level": "error"
               },
+              "help": {
+                "markdown": "Description C\n\n[Documentation](http://example.org/TestSmellC)",
+                "text": "Description C\n\nDocumentation: http://example.org/TestSmellC"
+              },
               "helpUri": "http://example.org/TestSmellC",
               "id": "detekt.RuleSet2.TestSmellC/id",
               "name": "TestSmellC/id",
@@ -141,6 +157,9 @@
               "defaultConfiguration": {
                 "enabled": false,
                 "level": "error"
+              },
+              "help": {
+                "text": "Description D"
               },
               "id": "detekt.RuleSet2.TestSmellD",
               "name": "TestSmellD",

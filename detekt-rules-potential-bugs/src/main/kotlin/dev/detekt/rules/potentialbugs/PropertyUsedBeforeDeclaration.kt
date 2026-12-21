@@ -6,13 +6,12 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
-import org.jetbrains.kotlin.analysis.api.KaContextParameterApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.analyze
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.resolution.singleFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.successfulVariableAccessCall
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.CallableId
@@ -26,7 +25,6 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
 import org.jetbrains.kotlin.psi.psiUtil.forEachDescendantOfType
-import org.jetbrains.kotlin.utils.addIfNotNull
 
 /**
  * Reports properties that are used before declaration, including properties accessed through private
@@ -102,11 +100,10 @@ private class PropertyUsageReporter(
 
     private fun declareIfProperty(member: PsiElement) {
         if (member is KtProperty) {
-            declaredProperties.addIfNotNull(allProperties[member.name])
+            allProperties[member.name]?.let { declaredProperties.add(it) }
         }
     }
 
-    @OptIn(KaContextParameterApi::class)
     context(_: KaSession)
     private fun reportIfUsedBeforeDeclaration(reference: KtNameReferenceExpression) {
         val property = allProperties[reference.text] ?: return
@@ -138,14 +135,12 @@ private class PropertyUsageReporter(
         )
     }
 
-    @OptIn(KaContextParameterApi::class)
     context(_: KaSession)
     private fun KtCallExpression.resolveToPrivateClassFunction(): KtNamedFunction? =
         (resolveToCall()?.singleFunctionCallOrNull()?.symbol?.psi as? KtNamedFunction)
             ?.takeIf { it.parent == classOrObject.body && it.hasModifier(KtTokens.PRIVATE_KEYWORD) }
 }
 
-@OptIn(KaContextParameterApi::class)
 context(_: KaSession)
 private fun List<PsiElement>.propertyCallableIds(): Map<String, CallableId> =
     filterIsInstance<KtProperty>().mapNotNull {

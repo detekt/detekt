@@ -4,7 +4,8 @@ plugins {
 
 dependencies {
     api(projects.detektApi)
-    api(libs.kotlin.compiler)
     testImplementation(projects.detektTestUtils)
     testImplementation(libs.assertj.core)
+    api(libs.kotlin.analysisApiSurface)
+    api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 }

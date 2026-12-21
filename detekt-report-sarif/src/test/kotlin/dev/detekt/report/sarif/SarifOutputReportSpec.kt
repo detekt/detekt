@@ -63,6 +63,24 @@ class SarifOutputReportSpec {
 
         assertThat(report).isEqualToIgnoringWhitespace(expectedReport)
     }
+
+    @Test
+    fun `populates help with the rule description and documentation link`() {
+        val descriptor = createRuleInstances().first().toDescriptor()
+
+        assertThat(descriptor.help?.text)
+            .isEqualTo("Description A\n\nDocumentation: http://example.org/TestSmellA")
+        assertThat(descriptor.help?.markdown)
+            .isEqualTo("Description A\n\n[Documentation](http://example.org/TestSmellA)")
+    }
+
+    @Test
+    fun `populates help with only the rule description when url is absent`() {
+        val descriptor = createRuleInstances().last().toDescriptor()
+
+        assertThat(descriptor.help?.text).isEqualTo("Description D")
+        assertThat(descriptor.help?.markdown).isNull()
+    }
 }
 
 private fun createRuleInstances() =

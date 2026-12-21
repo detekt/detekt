@@ -6,16 +6,16 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
-import org.jetbrains.kotlin.analysis.api.analyze
+import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.resolution.singleConstructorCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.singleFunctionCallOrNull
 import org.jetbrains.kotlin.analysis.api.resolution.singleVariableAccessCall
 import org.jetbrains.kotlin.analysis.api.resolution.symbol
+import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.KtValueArgumentList
-import org.jetbrains.kotlin.resolve.ArrayFqNames
 
 /**
  * In most cases using a spread operator causes a full copy of the array to be created before calling a method.
@@ -95,7 +95,28 @@ class SpreadOperator(config: Config) :
             if (call.singleConstructorCallOrNull() != null) return true
 
             val fqName = call.singleFunctionCallOrNull()?.symbol?.callableId?.asSingleFqName()
-            return fqName in ArrayFqNames.ARRAY_CALL_FQ_NAMES || fqName == FqName("kotlin.arrayOfNulls")
+            return fqName in ARRAY_CALL_FQ_NAMES
         }
+    }
+
+    companion object {
+        // Should be kept in sync with org.jetbrains.kotlin.resolve.ArrayFqNames
+        private val ARRAY_CALL_FQ_NAMES = setOf(
+            FqName("kotlin.arrayOf"),
+            FqName("kotlin.arrayOfNulls"),
+            FqName("kotlin.emptyArray"),
+            FqName("kotlin.booleanArrayOf"),
+            FqName("kotlin.charArrayOf"),
+            FqName("kotlin.intArrayOf"),
+            FqName("kotlin.byteArrayOf"),
+            FqName("kotlin.shortArrayOf"),
+            FqName("kotlin.floatArrayOf"),
+            FqName("kotlin.longArrayOf"),
+            FqName("kotlin.doubleArrayOf"),
+            FqName("kotlin.ubyteArrayOf"),
+            FqName("kotlin.ushortArrayOf"),
+            FqName("kotlin.uintArrayOf"),
+            FqName("kotlin.ulongArrayOf"),
+        )
     }
 }

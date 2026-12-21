@@ -8,6 +8,7 @@ import dev.detekt.gradle.DetektCreateBaselineTask
 import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
@@ -19,12 +20,22 @@ plugins {
     id("idea")
     id("com.gradle.plugin-publish") version "2.2.1"
     // We use this published version of the detekt plugin to self analyse this project.
-    id("dev.detekt") version "2.0.0-alpha.6"
+    id("dev.detekt") version "2.0.0-alpha.7"
     id("com.github.gmazzo.buildconfig") version "6.1.2"
 }
 
 group = "dev.detekt"
 version = Versions.currentOrSnapshot()
+
+val jvmTarget = 8
+
+tapmoc {
+    java(jvmTarget)
+}
+
+tasks.withType<KotlinJvmCompile>().configureEach {
+    compilerOptions.jvmTarget = JvmTarget.fromTarget("1.8")
+}
 
 buildConfig {
     buildConfigField("DETEKT_VERSION", project.version.toString())
@@ -123,6 +134,28 @@ val testKitGradleMinVersionRuntimeOnly = configurations.register("testKitGradleM
 val jacocoAgentRuntime = configurations.register("jacocoAgentRuntime")
 
 dependencies {
+    // Pretend AGP API & JUnit targets JVM 8. Required while DGP tests use JVM 8 and these dependencies target a newer JVM.
+    components {
+        setOf(
+            "com.android.tools.build:gradle-api",
+            "com.android.tools.build:gradle-common-api",
+            "org.junit.jupiter:junit-jupiter",
+            "org.junit.jupiter:junit-jupiter-api",
+            "org.junit.jupiter:junit-jupiter-engine",
+            "org.junit.jupiter:junit-jupiter-params",
+            "org.junit.platform:junit-platform-commons",
+            "org.junit.platform:junit-platform-engine",
+            "org.junit.platform:junit-platform-launcher",
+        ).forEach {
+            withModule(it) {
+                allVariants {
+                    attributes {
+                        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, jvmTarget)
+                    }
+                }
+            }
+        }
+    }
     compileOnly(libs.android.gradleApi)
     compileOnly(libs.kotlin.gradlePluginApi)
 
@@ -159,7 +192,7 @@ dependencies {
     jacocoAgentRuntime("org.jacoco:org.jacoco.agent:${libs.versions.jacoco.get()}:runtime")
 
     // We use this published version of the detekt-rules-ktlint-wrapper to self analyse this project.
-    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.6")
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.7")
 }
 
 gradlePlugin {

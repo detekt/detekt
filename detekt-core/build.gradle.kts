@@ -14,9 +14,10 @@ val generatedDeprecationsFiles = configurations.resolvable("generatedDeprecation
 dependencies {
     api(projects.detektApi)
     api(projects.detektTooling)
-    api(libs.kotlin.compiler)
-    implementation(projects.detektKotlinAnalysisApi)
-    implementation(projects.detektKotlinAnalysisApiStandalone)
+    implementation(libs.kotlin.analysisApiImplementation)
+    implementation(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
+    api(libs.kotlin.analysisApiSurface)
+    implementation(libs.kotlin.analysisApiStandaloneSurface)
     implementation(libs.snakeyaml.engine)
     implementation(libs.kotlin.reflect)
     implementation(projects.detektParser)
@@ -53,6 +54,7 @@ dependencies {
     testImplementation(projects.detektReportCheckstyle)
     testImplementation(projects.detektReportSarif)
     testImplementation(projects.detektTest)
+    testImplementation(projects.detektTestJunit)
     testImplementation(projects.detektTestUtils)
     testImplementation(testFixtures(projects.detektApi))
     testImplementation(libs.classgraph)
@@ -120,10 +122,12 @@ val generateDeprecationList = tasks.register("generateDeprecationList") {
 
 tasks.processResources {
     inputs.files(generateDefaultDetektConfig, generateDeprecationList)
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.sourcesJar {
     inputs.files(generateDefaultDetektConfig, generateDeprecationList)
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.register<Exec>("verifyGeneratorOutput") {

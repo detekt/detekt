@@ -11,8 +11,6 @@ include("detekt-cli")
 include("detekt-core")
 include("detekt-generator")
 includeBuild("detekt-gradle-plugin")
-include("detekt-kotlin-analysis-api")
-include("detekt-kotlin-analysis-api-standalone")
 include("detekt-metrics")
 include("detekt-parser")
 include("detekt-psi-utils")
@@ -30,7 +28,6 @@ include("detekt-rules-empty-blocks")
 include("detekt-rules-potential-bugs")
 include("detekt-rules-exceptions")
 include("detekt-rules-ktlint-wrapper")
-include("detekt-rules-ktlint-wrapper:ktlint-repackage")
 include("detekt-rules-libraries")
 include("detekt-rules-naming")
 include("detekt-rules-performance")
@@ -49,12 +46,12 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 enableFeaturePreview("STABLE_CONFIGURATION_CACHE")
 
 plugins {
-    id("com.gradle.develocity") version "4.6.1"
+    id("com.gradle.develocity") version "4.6.2"
     id("com.gradle.common-custom-user-data-gradle-plugin") version "2.8.0"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-    id("com.autonomousapps.build-health") version "3.20.4"
+    id("com.autonomousapps.build-health") version "3.21.0"
     // Kotlin plugin must be added to classpath to support build-health analysis
-    id("org.jetbrains.kotlin.jvm") version "2.4.21" apply false
+    id("org.jetbrains.kotlin.jvm") version "2.5.0" apply false
 }
 
 val isCiBuild = providers.environmentVariable("CI").isPresent
@@ -87,15 +84,6 @@ buildCache {
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        exclusiveContent {
-            forRepository {
-                // Remove when this is closed: https://youtrack.jetbrains.com/issue/KT-56203/AA-Publish-analysis-api-standalone-and-dependencies-to-Maven-Central
-                maven("https://redirector.kotlinlang.org/maven/intellij-dependencies")
-            }
-            filter {
-                includeModuleByRegex("org.jetbrains.kotlin", ".*-for-ide")
-            }
-        }
         exclusiveContent {
             forRepository {
                 google()
