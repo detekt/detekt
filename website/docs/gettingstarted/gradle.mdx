@@ -531,3 +531,9 @@ configurations.all {
 
 If Kotlin dependencies are being aligned like this then exclude the `detekt` dependency configuration with something
 like `configurations.matching { it.name != "detekt" }.all`.
+
+A common culprit is the [Spring Dependency Management Plugin](https://docs.spring.io/dependency-management-plugin/docs/current/reference/html/).
+When it is applied alongside detekt, it applies global dependency management to all configurations and can override the
+Kotlin version required by detekt, causing detekt to fail. detekt emits a warning when it detects this plugin and
+recommends removing it in favor of Gradle's [built-in platform support](https://docs.gradle.org/current/userguide/platforms.html).
+For more details see [dependency-management-plugin#369](https://github.com/spring-gradle-plugins/dependency-management-plugin/issues/369).
