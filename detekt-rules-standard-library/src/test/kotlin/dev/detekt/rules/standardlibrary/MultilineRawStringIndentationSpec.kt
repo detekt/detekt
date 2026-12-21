@@ -125,6 +125,48 @@ class MultilineRawStringIndentationSpec {
         }
 
         @Test
+        fun `don't raise multiline raw strings that only contain empty lines`() {
+            val code = """
+                val a = $TQ
+
+                $TQ.trimIndent()
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings)
+                .isEmpty()
+        }
+
+        @Test
+        fun `report the indentation of the non-empty lines when there is too much indentation`() {
+            val code = """
+                val a = $TQ
+                      Hello world!
+
+                      How are you?
+                $TQ.trimIndent()
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).singleElement()
+                .hasMessage("The indentation should be 4 but it is 6.")
+        }
+
+        @Test
+        fun `report only the non-empty lines when there is too much indentation`() {
+            val code = """
+                val a = $TQ
+
+                      Hello world!
+
+                $TQ.trimIndent()
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).singleElement()
+                .hasStartSourceLocation(3, 5)
+                .hasEndSourceLocation(3, 19)
+                .hasTextLocation("  Hello world!")
+        }
+
+        @Test
         fun `raise multiline raw strings if a blank line doesn't have the minimum indentation`() {
             val code = """
                 val a = $TQ

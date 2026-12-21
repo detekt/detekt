@@ -1,7 +1,7 @@
 package dev.detekt.rules.potentialbugs
 
 import com.intellij.openapi.project.Project
-import com.intellij.psi.search.GlobalSearchScope
+import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.tree.TokenSet
 import dev.detekt.api.ActiveByDefault
 import dev.detekt.api.Config
@@ -35,7 +35,6 @@ import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.classId
 import org.jetbrains.kotlin.lexer.KtTokens
-import org.jetbrains.kotlin.load.java.createJavaClassFinder
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -53,7 +52,6 @@ import org.jetbrains.kotlin.psi.KtReturnExpression
 import org.jetbrains.kotlin.psi.KtValueArgument
 import org.jetbrains.kotlin.psi.psiUtil.getQualifiedExpressionForSelectorOrThis
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
-import org.jetbrains.kotlin.util.OperatorNameConventions
 
 /**
  * This rule warns on instances where a function, annotated with either `@CheckReturnValue` or `@CheckResult`,
@@ -134,10 +132,7 @@ class IgnoredReturnValue(config: Config) :
 
     @Configuration(
         "List of function signatures which should be ignored by this rule. " +
-            "Specifying fully-qualified function signature with name only (i.e. `java.time.LocalDate.now`) will " +
-            "ignore all function calls matching the name. Specifying fully-qualified function signature with " +
-            "parameters (i.e. `java.time.LocalDate.now(java.time.Clock)`) will ignore only function calls matching " +
-            "the name and parameters exactly."
+            "See the [function signature syntax](https://detekt.dev/docs/next/introduction/function-signatures)."
     )
     private val ignoreFunctionCall: List<FunctionMatcher> by config(emptyList<String>()) {
         it.map(FunctionMatcher::fromFunctionSignature)
@@ -200,7 +195,7 @@ class IgnoredReturnValue(config: Config) :
             if (expression is KtArrayAccessExpression) {
                 // `list[0] = 1` resolves to `set`
                 val name = (functionCall?.symbol as? KaNamedFunctionSymbol)?.name
-                if (name != OperatorNameConventions.GET) return
+                if (name?.asString() != "get") return
             }
             if (functionCall != null) {
                 val symbol = functionCall.symbol
@@ -225,7 +220,7 @@ class IgnoredReturnValue(config: Config) :
         return buildList {
             addAll(annotations())
             addAll(containingDeclaration.annotations())
-            addAll(containingDeclaration.javaPackageAnnotations(expression.resolveScope, expression.project))
+            addAll(containingDeclaration.javaPackageAnnotations(expression.project))
         }
     }
 
@@ -233,12 +228,16 @@ class IgnoredReturnValue(config: Config) :
         this?.annotations?.mapNotNull { it.classId }.orEmpty()
 
     @Suppress("ReturnCount")
-    private fun KaDeclarationSymbol?.javaPackageAnnotations(scope: GlobalSearchScope, project: Project): List<ClassId> {
+    private fun KaDeclarationSymbol?.javaPackageAnnotations(project: Project): List<ClassId> {
         val origin = (this as? KaClassSymbol)?.origin
         if (origin != KaSymbolOrigin.JAVA_SOURCE && origin != KaSymbolOrigin.JAVA_LIBRARY) return emptyList()
         val packageFqName = this.classId?.packageFqName ?: return emptyList()
-        val javaClassFinder = project.createJavaClassFinder(scope, null)
-        return javaClassFinder.findPackage(packageFqName)?.annotations?.mapNotNull { it.classId }.orEmpty()
+        return JavaPsiFacade.getInstance(project)
+            .findPackage(packageFqName.asString())
+            ?.annotations
+            ?.mapNotNull { it.qualifiedName }
+            ?.map { ClassId.fromString(it) }
+            .orEmpty()
     }
 
     context(_: KaSession)
@@ -297,16 +296,8 @@ class IgnoredReturnValue(config: Config) :
     }
 }
 
-private val alwaysCheckedOperatorFunctions = setOf(
-    OperatorNameConventions.COMPARE_TO,
-    OperatorNameConventions.CONTAINS,
-    OperatorNameConventions.GET,
-    OperatorNameConventions.PLUS,
-    OperatorNameConventions.MINUS,
-    OperatorNameConventions.TIMES,
-    OperatorNameConventions.DIV,
-    OperatorNameConventions.REM,
-)
+private val alwaysCheckedOperatorFunctions =
+    setOf("compareTo", "contains", "get", "plus", "minus", "times", "div", "rem")
 
 private val alwaysCheckedOperators = TokenSet.create(
     KtTokens.EQEQ,
@@ -339,9 +330,9 @@ private fun KaFunctionSymbol.isAlwaysChecked(): Boolean {
     val isKotlinOperator = function.isOperator &&
         function.origin != KaSymbolOrigin.JAVA_SOURCE &&
         function.origin != KaSymbolOrigin.JAVA_LIBRARY
-    return when (function.name) {
-        OperatorNameConventions.TO_STRING, OperatorNameConventions.HASH_CODE -> parameterCount == 0
-        OperatorNameConventions.EQUALS -> parameterCount == 1
-        else -> isKotlinOperator && function.name in alwaysCheckedOperatorFunctions
+    return when (val name = function.name.asString()) {
+        "toString", "hashCode" -> parameterCount == 0
+        "equals" -> parameterCount == 1
+        else -> isKotlinOperator && name in alwaysCheckedOperatorFunctions
     }
 }

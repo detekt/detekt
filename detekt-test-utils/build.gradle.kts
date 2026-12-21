@@ -6,7 +6,6 @@ plugins {
 dependencies {
     implementation(projects.detektParser)
     implementation(libs.jetbrains.annotations)
-    implementation(libs.kotlin.analysisApiImplementation)
 
     api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
     api(libs.kotlin.analysisApiSurface)

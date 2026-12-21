@@ -119,16 +119,21 @@ class MultilineRawStringIndentation(config: Config) :
                     report(this, location, message(desiredIndent, currentIndent))
                 }
             } else {
-                if (indentation.none { (_, _, currentIndent) -> currentIndent == desiredIndent }) {
+                // Empty lines are allowed, so only the indentation of the other lines matters
+                val nonEmptyLines = indentation.filter { (_, line, _) -> line.isNotEmpty() }
+                if (
+                    nonEmptyLines.isNotEmpty() &&
+                    nonEmptyLines.none { (_, _, currentIndent) -> currentIndent == desiredIndent }
+                ) {
                     val location = containingFile.getLocation(
-                        SourceLocation(lineNumberRange.first, desiredIndent + 1),
-                        SourceLocation(lineNumberRange.last, indentation.last().line.length + 1),
+                        SourceLocation(nonEmptyLines.first().lineNumber, desiredIndent + 1),
+                        SourceLocation(nonEmptyLines.last().lineNumber, nonEmptyLines.last().line.length + 1),
                     )
 
                     report(
                         this,
                         location,
-                        message(desiredIndent, indentation.minOf { (_, _, indent) -> indent }),
+                        message(desiredIndent, nonEmptyLines.minOf { (_, _, indent) -> indent }),
                     )
                 }
             }

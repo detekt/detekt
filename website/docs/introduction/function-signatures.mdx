@@ -1,0 +1,53 @@
+---
+id: function-signatures
+title: "Function Signatures"
+keywords: [function, method, signature, configuration]
+sidebar_position: 13
+---
+
+Several rule configuration options, such as `methods` in `ForbiddenMethodCall` or
+`ignoreFunctionCall` in `IgnoredReturnValue`, take a list of function signatures. This page
+describes the syntax those options share.
+
+## Name only
+
+A fully qualified name without parentheses matches every overload of the function.
+
+| Signature | Matches | Does not match |
+| --- | --- | --- |
+| `java.time.LocalDate.now` | `LocalDate.now()`, `LocalDate.now(clock)` | `LocalDate.of(2024, 1, 1)` |
+
+## Name and parameters
+
+Add the parameter types in parentheses to match only the overload with exactly those
+parameters. Empty parentheses match only the overload without parameters.
+
+| Signature | Matches | Does not match |
+| --- | --- | --- |
+| `java.time.LocalDate.now()` | `LocalDate.now()` | `LocalDate.now(clock)` |
+| `java.time.LocalDate.now(java.time.Clock)` | `LocalDate.now(clock)` | `LocalDate.now()` |
+
+Parameter types have to be fully qualified. `org.example.hello(kotlin.String)` matches
+`fun hello(value: String)`, but `org.example.hello(String)` does not.
+
+## Special cases
+
+| Declaration | Signature |
+| --- | --- |
+| Extension function `fun String.hello(a: Int)` | `org.example.hello(kotlin.String, kotlin.Int)` |
+| Any constructor of `java.util.Date` | `java.util.Date.<init>` |
+| Constructor `BigDecimal(Double)` | `java.math.BigDecimal.<init>(kotlin.Double)` |
+| Generic parameter `fun hello(args: Array<Any>)` | `org.example.hello(kotlin.Array)` |
+| Vararg parameter `fun hello(vararg args: String)` | `org.example.hello(vararg kotlin.String)` |
+| Companion function `TestClass.hello()` | `org.example.TestClass.Companion.hello()` |
+| Function type parameter `fun <T> lazy(initializer: () -> T)` | `kotlin.lazy(kotlin.Function0)` |
+
+- The receiver of an extension function is written as its first parameter.
+- Type arguments are left out, so `Array<Any>` becomes `kotlin.Array`.
+- Companion object functions are referenced through the `Companion` class, even when they are
+  marked `@JvmStatic`.
+- A function type parameter is written as `kotlin.Function{N}`, where N is the number of
+  parameters the function type takes. The function type itself can be written instead:
+  `kotlin.lazy(() -> T)` is the same as `kotlin.lazy(kotlin.Function0)`.
+- A receiver of a function type counts as its first parameter, so `foo(Foo.(Bar) -> Baz)`
+  is the same as `foo((Foo, Bar) -> Baz)` and as `foo(kotlin.Function2)`.

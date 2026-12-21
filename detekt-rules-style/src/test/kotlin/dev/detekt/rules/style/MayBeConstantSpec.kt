@@ -359,4 +359,91 @@ class MayBeConstantSpec {
             )
         }
     }
+
+    @Nested
+    inner class `vals whose type cannot be const` {
+
+        @Test
+        fun `does not report unsigned literals`() {
+            val code = """
+                val unsignedInt = 1u
+                val unsignedLong = 42UL
+                val unsignedSum = 1u + 2u
+                val unsignedParenthesized = (1u)
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report properties with a nullable type`() {
+            val code = """
+                val nullableInt: Int? = 1
+                val nullableString: String? = "abc"
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report properties with a declared supertype`() {
+            val code = """
+                val anyString: Any = "abc"
+                val charSequence: CharSequence = "abc"
+                val number: Number = 1
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).isEmpty()
+        }
+
+        @Test
+        fun `does not report a type from another package that ends in a primitive name`() {
+            val code = """
+                package com.example
+
+                typealias Int = kotlin.Int
+
+                val shadowed: com.example.Int = 1
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).isEmpty()
+        }
+    }
+
+    @Nested
+    inner class `vals with a const compatible type` {
+
+        @Test
+        fun `reports properties with an explicit primitive or String type`() {
+            val code = """
+                val explicitInt: Int = 1
+                val explicitLong: Long = 42L
+                val explicitString: String = "abc"
+                val explicitChar: Char = 'a'
+                val explicitBoolean: Boolean = true
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).hasSize(5)
+        }
+
+        @Test
+        fun `reports properties with a qualified type`() {
+            val code = """val qualified: kotlin.Int = 1"""
+            val findings = subject.lint(code)
+            assertThat(findings).singleElement()
+                .hasStartSourceLocation(SourceLocation(1, 5))
+        }
+
+        @Test
+        fun `reports a primitive type that carries a type-use annotation`() {
+            val code = """
+                @Target(AnnotationTarget.TYPE)
+                annotation class Px
+
+                val padded: @Px Int = 16
+            """.trimIndent()
+            val findings = subject.lint(code)
+            assertThat(findings).hasSize(1)
+        }
+    }
 }

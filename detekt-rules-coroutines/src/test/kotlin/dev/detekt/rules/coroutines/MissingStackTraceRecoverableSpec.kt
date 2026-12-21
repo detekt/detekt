@@ -5,7 +5,7 @@ import dev.detekt.test.assertj.assertThat
 import dev.detekt.test.junit.KotlinCoreEnvironmentTest
 import dev.detekt.test.lintWithContext
 import dev.detekt.test.utils.KotlinEnvironmentContainer
-import org.jetbrains.kotlin.config.AnalysisFlags
+import org.jetbrains.kotlin.config.AnalysisFlag
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -131,7 +131,7 @@ class MissingStackTraceRecoverableSpec(private val env: KotlinEnvironmentContain
                     env,
                     code,
                     STACK_TRACE_RECOVERABLE_DEPENDENCY,
-                    languageVersionSettings = allowKotlinPackage,
+                    languageVersionSettings = langVersionSettingsWithAllowKotlinPackage,
                 )
             ).isEmpty()
         }
@@ -153,7 +153,7 @@ class MissingStackTraceRecoverableSpec(private val env: KotlinEnvironmentContain
                     env,
                     code,
                     STACK_TRACE_RECOVERABLE_DEPENDENCY,
-                    languageVersionSettings = allowKotlinPackage,
+                    languageVersionSettings = langVersionSettingsWithAllowKotlinPackage,
                 )
             ).isEmpty()
         }
@@ -175,7 +175,7 @@ class MissingStackTraceRecoverableSpec(private val env: KotlinEnvironmentContain
                     env,
                     code,
                     STACK_TRACE_RECOVERABLE_DEPENDENCY,
-                    languageVersionSettings = allowKotlinPackage,
+                    languageVersionSettings = langVersionSettingsWithAllowKotlinPackage,
                 )
             ).isEmpty()
         }
@@ -448,10 +448,13 @@ class MissingStackTraceRecoverableSpec(private val env: KotlinEnvironmentContain
             }
         """.trimIndent()
 
-        val allowKotlinPackage = LanguageVersionSettingsImpl(
+        val langVersionSettingsWithAllowKotlinPackage = LanguageVersionSettingsImpl(
             languageVersion = LanguageVersionSettingsImpl.DEFAULT.languageVersion,
             apiVersion = LanguageVersionSettingsImpl.DEFAULT.apiVersion,
-            analysisFlags = mapOf(AnalysisFlags.allowKotlinPackage to true),
+            analysisFlags = mapOf(allowKotlinPackage to true),
         )
     }
 }
+
+// This can be improved when https://youtrack.jetbrains.com/issue/KT-91823 is fixed
+private val allowKotlinPackage by AnalysisFlag.Delegates.Boolean
