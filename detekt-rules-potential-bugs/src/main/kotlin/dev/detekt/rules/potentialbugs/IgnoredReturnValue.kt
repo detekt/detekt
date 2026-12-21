@@ -2,6 +2,7 @@ package dev.detekt.rules.potentialbugs
 
 import com.intellij.openapi.project.Project
 import com.intellij.psi.JavaPsiFacade
+import com.intellij.psi.tree.TokenSet
 import dev.detekt.api.ActiveByDefault
 import dev.detekt.api.Config
 import dev.detekt.api.Configuration
@@ -23,6 +24,8 @@ import org.jetbrains.kotlin.analysis.api.resolution.symbol
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
@@ -31,10 +34,13 @@ import org.jetbrains.kotlin.analysis.api.types.KaFunctionType
 import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.classId
+import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.psi.KtArrayAccessExpression
+import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtExperimentalApi
 import org.jetbrains.kotlin.psi.KtExpression
@@ -52,16 +58,24 @@ import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
  * returns a value but that value is not used in any way. The Kotlin compiler gives no warning for this scenario
  * normally so that's the rationale behind this rule.
  *
+ * Some functions and operators are only called for their result, so ignoring it is always a mistake.
+ * These are reported regardless of the configuration:
+ * `toString()`, `hashCode()`, `equals()` and the operator functions `compareTo`, `contains`, `get`, `plus`,
+ * `minus`, `times`, `div` and `rem`, as well as the operators `==`, `!=`, `===`, `!==`, `<`, `>`, `<=`, `>=`,
+ * `+`, `-`, `*`, `/`, `%`, `&&`, `||`, `in`, `!in` and `[]`.
+ *
  * fun returnsValue() = 42
  * fun returnsNoValue() {}
  *
  * <noncompliant>
  * returnsValue()
+ * foo != bar // probably meant `foo = !bar`
  * </noncompliant>
  *
  * <compliant>
  * if (42 == returnsValue()) {}
  * val x = returnsValue()
+ * foo = !bar
  * </compliant>
  */
 @ActiveByDefault(since = "1.21.0")
@@ -132,24 +146,20 @@ class IgnoredReturnValue(config: Config) :
             val functionCall = expression.resolveToCall()?.singleFunctionCallOrNull() ?: return
             val symbol = functionCall.symbol
             val returnType = functionCall.signature.returnType
-            if (returnType.classId in setOf(KaStandardTypeClassIds.UNIT, KaStandardTypeClassIds.NOTHING)) return
+            if (returnType.isUnitOrNothing()) return
 
             if (ignoreFunctionCall.any { it.match(symbol) }) return
 
             if (isUsedAsExpression(expression, returnType)) return
 
-            val containingDeclaration = symbol.containingDeclaration
-            val annotations = buildList {
-                addAll(symbol.annotations())
-                addAll(containingDeclaration.annotations())
-                addAll(containingDeclaration.javaPackageAnnotations(expression.project))
-            }
+            val annotations = symbol.annotationsWithContainers(expression)
 
             if (annotations.any { it in ignoreReturnValueAnnotations }) return
 
             if (restrictToConfig &&
                 returnType !in returnValueTypes &&
-                annotations.none { it in returnValueAnnotations }
+                annotations.none { it in returnValueAnnotations } &&
+                !symbol.isAlwaysChecked()
             ) {
                 return
             }
@@ -161,6 +171,56 @@ class IgnoredReturnValue(config: Config) :
                     message = "The call $messageText is returning a value that is ignored."
                 )
             )
+        }
+    }
+
+    override fun visitBinaryExpression(expression: KtBinaryExpression) {
+        super.visitBinaryExpression(expression)
+
+        if (expression.operationToken in alwaysCheckedOperators) {
+            reportIfOperatorResultIgnored(expression, expression.operationReference.text)
+        }
+    }
+
+    override fun visitArrayAccessExpression(expression: KtArrayAccessExpression) {
+        super.visitArrayAccessExpression(expression)
+
+        reportIfOperatorResultIgnored(expression, "[]")
+    }
+
+    @Suppress("ReturnCount")
+    private fun reportIfOperatorResultIgnored(expression: KtExpression, operator: String) {
+        analyze(expression) {
+            val functionCall = expression.resolveToCall()?.singleFunctionCallOrNull()
+            if (expression is KtArrayAccessExpression) {
+                // `list[0] = 1` resolves to `set`
+                val name = (functionCall?.symbol as? KaNamedFunctionSymbol)?.name
+                if (name?.asString() != "get") return
+            }
+            if (functionCall != null) {
+                val symbol = functionCall.symbol
+                if (functionCall.signature.returnType.isUnitOrNothing()) return
+                if (ignoreFunctionCall.any { it.match(symbol) }) return
+                if (symbol.annotationsWithContainers(expression).any { it in ignoreReturnValueAnnotations }) return
+            }
+            if (isUsedAsExpression(expression, functionCall?.signature?.returnType)) return
+
+            report(
+                Finding(
+                    Entity.from(expression),
+                    message = "The operator $operator is returning a value that is ignored."
+                )
+            )
+        }
+    }
+
+    context(_: KaSession)
+    private fun KaFunctionSymbol.annotationsWithContainers(expression: KtExpression): List<ClassId> {
+        val containingDeclaration = containingDeclaration
+        return buildList {
+            addAll(annotations())
+            addAll(containingDeclaration.annotations())
+            addAll(containingDeclaration.javaPackageAnnotations(expression.project))
         }
     }
 
@@ -181,17 +241,18 @@ class IgnoredReturnValue(config: Config) :
     }
 
     context(_: KaSession)
-    private fun isUsedAsExpression(call: KtCallExpression, returnType: KaType): Boolean {
+    private fun isUsedAsExpression(expression: KtExpression, returnType: KaType?): Boolean {
         if (returnType is KaFunctionType &&
-            call.getStrictParentOfType<KtCallExpression>()?.calleeExpression == KtPsiUtil.safeDeparenthesize(call)
+            expression.getStrictParentOfType<KtCallExpression>()?.calleeExpression ==
+            KtPsiUtil.safeDeparenthesize(expression)
         ) {
             return true
         }
 
-        if (!call.isUsedAsExpression) return false
+        if (!expression.isUsedAsExpression) return false
 
-        val lambda = call.getStrictParentOfType<KtFunctionLiteral>()?.parent as? KtLambdaExpression
-        if (lambda != null && call.isLambdaResult(lambda)) {
+        val lambda = expression.getStrictParentOfType<KtFunctionLiteral>()?.parent as? KtLambdaExpression
+        if (lambda != null && expression.isLambdaResult(lambda)) {
             val parentCall = (lambda.parent as? KtValueArgument)?.getStrictParentOfType<KtCallExpression>()
             val isLambdaResultScopeFunction = parentCall?.isCalling(lambdaResultScopeFunctions) == true
             val isUsedAsExpression = parentCall?.isUsedAsExpression == true
@@ -232,5 +293,46 @@ class IgnoredReturnValue(config: Config) :
         private val lambdaResultScopeFunctions = listOf("with", "run", "let").map {
             CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier(it))
         }
+    }
+}
+
+private val alwaysCheckedOperatorFunctions =
+    setOf("compareTo", "contains", "get", "plus", "minus", "times", "div", "rem")
+
+private val alwaysCheckedOperators = TokenSet.create(
+    KtTokens.EQEQ,
+    KtTokens.EXCLEQ,
+    KtTokens.EQEQEQ,
+    KtTokens.EXCLEQEQEQ,
+    KtTokens.LT,
+    KtTokens.GT,
+    KtTokens.LTEQ,
+    KtTokens.GTEQ,
+    KtTokens.PLUS,
+    KtTokens.MINUS,
+    KtTokens.MUL,
+    KtTokens.DIV,
+    KtTokens.PERC,
+    KtTokens.ANDAND,
+    KtTokens.OROR,
+    KtTokens.IN_KEYWORD,
+    KtTokens.NOT_IN,
+)
+
+context(_: KaSession)
+private fun KaType.isUnitOrNothing(): Boolean =
+    classId in setOf(KaStandardTypeClassIds.UNIT, KaStandardTypeClassIds.NOTHING)
+
+private fun KaFunctionSymbol.isAlwaysChecked(): Boolean {
+    val function = this as? KaNamedFunctionSymbol ?: return false
+    val parameterCount = function.valueParameters.size
+    // Java methods with an operator-like signature, e.g. `Future.get(long, TimeUnit)`, also count as operators
+    val isKotlinOperator = function.isOperator &&
+        function.origin != KaSymbolOrigin.JAVA_SOURCE &&
+        function.origin != KaSymbolOrigin.JAVA_LIBRARY
+    return when (val name = function.name.asString()) {
+        "toString", "hashCode" -> parameterCount == 0
+        "equals" -> parameterCount == 1
+        else -> isKotlinOperator && name in alwaysCheckedOperatorFunctions
     }
 }
