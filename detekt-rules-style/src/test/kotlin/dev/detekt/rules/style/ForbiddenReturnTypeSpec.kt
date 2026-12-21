@@ -73,11 +73,11 @@ class ForbiddenReturnTypeSpec(private val env: KotlinEnvironmentContainer) {
         }
 
         @Test
-        fun `reports a primary constructor property with a forbidden type`() {
+        fun `does not report a primary constructor property with a forbidden type`() {
             val code = """
                 class Holder(val pair: Pair<Int, String>, var result: Result<Int>)
             """.trimIndent()
-            assertThat(subject.lintWithContext(env, code)).hasSize(2)
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
         }
 
         @Test
@@ -103,7 +103,8 @@ class ForbiddenReturnTypeSpec(private val env: KotlinEnvironmentContainer) {
                     val value: Pair<Int, String>
                 }
 
-                class Impl(override val value: Pair<Int, String>) : Base {
+                class Impl : Base {
+                    override val value: Pair<Int, String> = 1 to "a"
                     override fun query(): Pair<Int, String> = value
                 }
             """.trimIndent()

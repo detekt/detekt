@@ -15,15 +15,14 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
 import org.jetbrains.kotlin.psi.KtNamedFunction
-import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.psi.KtProperty
 
 /**
  * Reports functions and properties that return a forbidden type.
  *
- * This rule allows forbidding specific return types across functions, properties, and primary constructor
- * properties, for example to discourage returning generic tuple types such as `kotlin.Pair` or `kotlin.Triple`
- * in favor of domain-specific data classes. Because this rule uses type resolution, it also reports inferred
+ * This rule allows forbidding specific return types across functions and properties, for example to
+ * discourage returning generic tuple types such as `kotlin.Pair` or `kotlin.Triple` in favor of
+ * domain-specific data classes. Because this rule uses type resolution, it also reports inferred
  * return types and typealiases resolving to a forbidden type.
  *
  * Return types are configured as glob patterns and may be exact names such as `kotlin.Pair` or wildcard
@@ -83,13 +82,6 @@ class ForbiddenReturnType(config: Config) :
         super.visitProperty(property)
         if (!property.isLocal) {
             checkDeclaration(property)
-        }
-    }
-
-    override fun visitParameter(parameter: KtParameter) {
-        super.visitParameter(parameter)
-        if (parameter.hasValOrVar()) {
-            checkDeclaration(parameter)
         }
     }
 
