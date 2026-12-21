@@ -1,6 +1,7 @@
 package dev.detekt.rules.ktlintwrapper
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.PsiElement
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
 import dev.detekt.api.Finding
@@ -55,8 +56,7 @@ internal abstract class KtlintRule(config: Config, description: String) : Rule(c
         positionByOffset = KtLintLineColCalculator.calculateLineColByOffset(fileCopy.text)
 
         wrapping.startTraversalOfAST { offset, _, errorMessage, canBeAutoCorrected ->
-            emitFinding(offset, errorMessage, canBeAutoCorrected)
-            if (autoCorrect) AutocorrectDecision.ALLOW_AUTOCORRECT else AutocorrectDecision.NO_AUTOCORRECT
+            autocorrectDecision(emitFinding(offset, errorMessage, canBeAutoCorrected))
         }
         wrapping.beforeFirstNode(computeEditorConfigProperties())
         this.root.node.visitASTNodes()
@@ -151,18 +151,6 @@ internal abstract class KtlintRule(config: Config, description: String) : Rule(c
 
     private fun autocorrectDecision(suppressed: Boolean): AutocorrectDecision =
         if (autoCorrect && !suppressed) AutocorrectDecision.ALLOW_AUTOCORRECT else AutocorrectDecision.NO_AUTOCORRECT
-
-    private fun beforeVisitChildNodes(node: ASTNode) {
-        wrapping.beforeVisitChildNodes(node) { offset, errorMessage, canBeAutoCorrected ->
-            autocorrectDecision(emitFinding(offset, errorMessage, canBeAutoCorrected))
-        }
-    }
-
-    private fun afterVisitChildNodes(node: ASTNode) {
-        wrapping.afterVisitChildNodes(node) { offset, errorMessage, canBeAutoCorrected ->
-            autocorrectDecision(emitFinding(offset, errorMessage, canBeAutoCorrected))
-        }
-    }
 
     private fun ASTNode.visitASTNodes() {
         if (hasPsi()) {
