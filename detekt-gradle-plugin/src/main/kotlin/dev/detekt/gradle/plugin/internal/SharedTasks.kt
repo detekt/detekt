@@ -13,6 +13,7 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
@@ -43,9 +44,11 @@ internal fun Project.registerJvmCompilationDetektTask(
         )
         detektTask.apiVersion.convention(
             siblingTask.flatMap { it.compilerOptions.apiVersion }.map { it.version }
+                .orElse(detektTask.languageVersion)
         )
         detektTask.languageVersion.convention(
             siblingTask.flatMap { it.compilerOptions.languageVersion }.map { it.version }
+                .orElse(KotlinVersion.DEFAULT.version)
         )
         /* Note: jvmTarget convention is also set in setDetektTaskDefaults. There may be a race between setting it here
            as well, but they should both set the same value. This should possibly be revisited in the future. */
@@ -102,9 +105,11 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
         )
         createBaselineTask.apiVersion.convention(
             siblingTask.flatMap { it.compilerOptions.apiVersion }.map { it.version }
+                .orElse(createBaselineTask.languageVersion)
         )
         createBaselineTask.languageVersion.convention(
             siblingTask.flatMap { it.compilerOptions.languageVersion }.map { it.version }
+                .orElse(KotlinVersion.DEFAULT.version)
         )
         /* Note: jvmTarget convention is also set in setCreateBaselineTaskDefaults. There may be a race between setting
            it here as well, but they should both set the same value. This should possibly be revisited in the future. */

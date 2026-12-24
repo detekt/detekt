@@ -6,6 +6,7 @@ import dev.detekt.gradle.testkit.ProjectLayout
 import org.assertj.core.api.Assertions.assertThat
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.repositories
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
 import org.junit.jupiter.api.Test
 
@@ -47,8 +48,8 @@ class DetektJvmSpec {
         assertThat(argumentString).doesNotContain("--report md:")
         assertThat(argumentString).contains("--classpath")
         assertThat(argumentString).contains("--analysis-mode full")
-        assertThat(argumentString).doesNotContain("--api-version")
-        assertThat(argumentString).doesNotContain("--language-version")
+        assertThat(argumentString).contains("--api-version ${KotlinVersion.DEFAULT.version}")
+        assertThat(argumentString).contains("--language-version ${KotlinVersion.DEFAULT.version}")
         assertThat(argumentString).contains("--fail-on-severity error")
     }
 
@@ -69,5 +70,21 @@ class DetektJvmSpec {
         assertThat(argumentString).contains("--api-version 1.5")
         assertThat(argumentString).contains("--language-version 1.6")
         assertThat(argumentString).contains("--fail-on-severity error")
+    }
+
+    @Test
+    fun `passes the language version of the detekt task as the API version too`() {
+        val project = gradleRunner.buildProject()
+
+        val detektTask = project.tasks.getByPath("detektMain") as Detekt
+        val baselineTask = project.tasks.getByPath("detektBaselineMain") as DetektCreateBaselineTask
+        detektTask.languageVersion.set("2.2")
+        baselineTask.languageVersion.set("2.2")
+
+        for (arguments in listOf(detektTask.arguments, baselineTask.arguments)) {
+            val argumentString = arguments.joinToString(" ")
+            assertThat(argumentString).contains("--api-version 2.2")
+            assertThat(argumentString).contains("--language-version 2.2")
+        }
     }
 }
