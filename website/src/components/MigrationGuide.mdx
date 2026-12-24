@@ -250,8 +250,8 @@ dependencies {
 }
 ```
 
-Use a detekt version that includes these plugins (a snapshot until the next alpha is released),
-and keep the plugin versions aligned with detekt itself.
+Use a detekt version that includes these plugins, and keep the plugin versions aligned with detekt
+itself.
 
 ### Configuration file changes
 
@@ -662,8 +662,7 @@ value takes precedence over the ruleset-level value.
 
 ### `RuleSetProvider`
 
-`RuleSetProvider` returns rule **factories**, not rule instances, and uses the `RuleSetId` class
-(this was `RuleSet.Id` in earlier 2.0 alphas):
+`RuleSetProvider` returns rule **factories**, not rule instances, and uses the `RuleSetId` class:
 
 ```diff
  class MyRuleSetProvider : RuleSetProvider {
@@ -734,34 +733,9 @@ public API.
 A rule marked with `RequiresAnalysisApi` only runs in [`full` analysis mode](#analysis-modes-light-and-full);
 in `light` mode it is skipped.
 
-#### Analysis API 2.5 and its official artifacts
-
-detekt depends on the official Kotlin Analysis API 2.5.0 artifacts published by JetBrains.
-
-- **Dependencies.** The detekt-repackaged `dev.detekt:detekt-kotlin-analysis-api` and
-  `dev.detekt:detekt-kotlin-analysis-api-standalone` artifacts are no longer published, so remove
-  them from your build. `detekt-api` no longer exposes `kotlin-compiler`. It exposes the Analysis
-  API surface artifacts (`org.jetbrains.kotlin:kotlin-analysis-api-surface` and
-  `kotlin-analysis-api-intellij-api-surface-components`) at compile time instead. If you compiled
-  against other compiler internals through `kotlin-compiler`, replace those calls with Analysis API
-  or PSI equivalents.
-- **Imports.** In Analysis API 2.5, `analyze` moved to the `session` package, and most functions you
-  call inside `analyze {}` are top-level extensions that need an explicit import. These are the
-  most common import changes from detekt's own migration
-  ([#9888](https://github.com/detekt/detekt/pull/9888)):
-
-  | Before (earlier 2.0 alphas)                                | Analysis API 2.5                                  |
-  |------------------------------------------------------------|---------------------------------------------------|
-  | `org.jetbrains.kotlin.analysis.api.analyze`                | `org.jetbrains.kotlin.analysis.api.session.analyze` |
-  | `…analysis.api.components.expressionType`, `returnType`    | `…analysis.api.expressions.expressionType`, `returnType` |
-  | `…analysis.api.components.isSubtypeOf`, `allSupertypes`, `isSuspendFunctionType` | `…analysis.api.types.isSubtypeOf`, `allSupertypes`, `isSuspendFunctionType` |
-  | `…analysis.api.components.containingDeclaration`, `allOverriddenSymbols` | `…analysis.api.symbols.containingDeclaration`, `allOverriddenSymbols` |
-  | `…analysis.api.components.resolveSymbol`                   | `…analysis.api.resolution.resolveSymbol`          |
-
-  Your IDE's import suggestions handle most of these once the dependency is updated.
-- **Opt-ins.** `@OptIn(KaContextParameterApi::class)` is no longer needed on functions that take a
-  `context(_: KaSession)` parameter.
-
+`detekt-api` no longer exposes `kotlin-compiler`. It exposes the Kotlin Analysis API surface
+artifacts at compile time instead. If you compiled against other compiler internals through
+`kotlin-compiler`, replace those calls with Analysis API or PSI equivalents.
 
 JetBrains maintains an official
 [K1 → Analysis API migration guide](https://kotlin.github.io/analysis-api/migrating-from-k1.html)
@@ -935,7 +909,6 @@ If you extended the Gradle plugin (custom task type, custom convention plugin):
 ## Need help?
 
 - Track the 2.0.0 milestone here: [github.com/detekt/detekt/milestone/42](https://github.com/detekt/detekt/milestone/42)
-- Browse the alpha changelogs in [Changelog 2.0.0](/changelog-2.0.0) for an exhaustive
-  list of changes per release.
+- Browse [Changelog 2.0.0](/changelog-2.0.0) for the complete list of changes.
 - If you hit a migration issue that isn't covered here, open an issue and tag it `migration` —
   we'll fold the answer back into this page.
