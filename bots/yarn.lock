@@ -2,30 +2,32 @@
 # yarn lockfile v1
 
 
-"@gitbeaker/core@^38.12.1":
-  version "38.12.1"
-  resolved "https://registry.yarnpkg.com/@gitbeaker/core/-/core-38.12.1.tgz#d75d9f829aed9957a75c798d454324285366d0de"
-  integrity sha512-8XMVcBIdVAAoxn7JtqmZ2Ee8f+AZLcCPmqEmPFOXY2jPS84y/DERISg/+sbhhb18iRy+ZsZhpWgQ/r3CkYNJOQ==
+"@gitbeaker/core@^43.8.0":
+  version "43.8.0"
+  resolved "https://registry.yarnpkg.com/@gitbeaker/core/-/core-43.8.0.tgz#b9ff02c9c91296f5aaaa0b9c16c4396453610fca"
+  integrity sha512-H+LfKuf4dExBinb79c+CXViRBvTVQNf5BYLNSizm2SiqdED5JruhKX88payefleY0szp7G/mySlFSXPyGRH1dQ==
   dependencies:
-    "@gitbeaker/requester-utils" "^38.12.1"
-    qs "^6.11.1"
+    "@gitbeaker/requester-utils" "^43.8.0"
+    qs "^6.14.0"
     xcase "^2.0.1"
 
-"@gitbeaker/requester-utils@^38.12.1":
-  version "38.12.1"
-  resolved "https://registry.yarnpkg.com/@gitbeaker/requester-utils/-/requester-utils-38.12.1.tgz#8917647521e518ba74425c78a6dd91cf5787b4dc"
-  integrity sha512-Rc/DgngS0YPN+AY1s9UnexKSy4Lh0bkQVAq9p7PRbRpXb33SlTeCg8eg/8+A/mrMcHgYmP0XhH8lkizyA5tBUQ==
+"@gitbeaker/requester-utils@^43.8.0":
+  version "43.8.0"
+  resolved "https://registry.yarnpkg.com/@gitbeaker/requester-utils/-/requester-utils-43.8.0.tgz#6b9fb0cf93ce20c7a9b453161749c61a704c2849"
+  integrity sha512-d/SiJdxijc+aH5ZBQOw83XLxNSXqsBZNm5k3nPu1EHxGxK0fajXmxdMl0/vNXbKRggnIquFCxURkrQSEzfjqxQ==
   dependencies:
-    qs "^6.11.1"
+    picomatch-browser "^2.2.6"
+    qs "^6.14.0"
+    rate-limiter-flexible "^8.0.1"
     xcase "^2.0.1"
 
-"@gitbeaker/rest@^38.0.0":
-  version "38.12.1"
-  resolved "https://registry.yarnpkg.com/@gitbeaker/rest/-/rest-38.12.1.tgz#93c57104234ba9f4bd61959dca1e11a569089619"
-  integrity sha512-9KMSDtJ/sIov+5pcH+CAfiJXSiuYgN0KLKQFg0HHWR2DwcjGYkcbmhoZcWsaOWOqq4kihN1l7wX91UoRxxKKTQ==
+"@gitbeaker/rest@^43.8.0":
+  version "43.8.0"
+  resolved "https://registry.yarnpkg.com/@gitbeaker/rest/-/rest-43.8.0.tgz#e7ed39a2ae0a358f9c91c02aa0f3f946cd7ced5c"
+  integrity sha512-xxqsNsUXaFang9b2e/NTIgqUeuUlifA2Opy1mOVqTDuJZZNIOTgUNyziwBJoleBhMC0XuvY3JNVMWthufcVjRw==
   dependencies:
-    "@gitbeaker/core" "^38.12.1"
-    "@gitbeaker/requester-utils" "^38.12.1"
+    "@gitbeaker/core" "^43.8.0"
+    "@gitbeaker/requester-utils" "^43.8.0"
 
 "@octokit/auth-token@^4.0.0":
   version "4.0.0"
@@ -316,12 +318,12 @@ core-js@^3.8.2:
   resolved "https://registry.yarnpkg.com/core-js/-/core-js-3.52.0.tgz#1a5141b7c683adc86c055e1f5a8c4bfd8192733b"
   integrity sha512-mlIMGqd1XxzbdIJzEYnhj5V/z4ciyZ4V4xsw13z2ZINqviuET66XPGcqsUIWd4pcu7DIc9Ar/p9iwZV6PNDviA==
 
-danger@14.2.0:
-  version "14.2.0"
-  resolved "https://registry.yarnpkg.com/danger/-/danger-14.2.0.tgz#dff0e7984ad2d5608b69e8a12835b5b3451c5083"
-  integrity sha512-AyaizE2lFxb0wIhjW3W+35dmTDtBdACpLU62iVB8agwLfQXa5qaX09+xBPyQDtqJJzjT95/mlJpMTe5N2dpy1A==
+danger@14.2.2:
+  version "14.2.2"
+  resolved "https://registry.yarnpkg.com/danger/-/danger-14.2.2.tgz#e8be293357a4452d060d2b586bc713adbbdc4e72"
+  integrity sha512-nhGNYvwg4Ehuz9ICCHiJSLoHjIb7guD1nxBObCCRP1y1MygkNf1WfFuj70PmE2sTG5b7Ns7AD6byBt4ZlYEHwQ==
   dependencies:
-    "@gitbeaker/rest" "^38.0.0"
+    "@gitbeaker/rest" "^43.8.0"
     "@octokit/rest" "^20.1.2"
     async-retry "1.2.3"
     chalk "^4.1.2"
@@ -341,7 +343,7 @@ danger@14.2.0:
     micromatch "^4.0.4"
     node-cleanup "^2.1.2"
     override-require "^1.1.1"
-    parse-diff "^0.7.0"
+    parse-diff "^0.14.0"
     parse-github-url "^1.0.2"
     parse-link-header "^2.0.0"
     pinpoint "^1.1.0"
@@ -560,10 +562,10 @@ override-require@^1.1.1:
   resolved "https://registry.yarnpkg.com/override-require/-/override-require-1.1.1.tgz#6ae22fadeb1f850ffb0cf4c20ff7b87e5eb650df"
   integrity sha512-eoJ9YWxFcXbrn2U8FKT6RV+/Kj7fiGAB1VvHzbYKt8xM5ZuKZgCGvnHzDxmreEjcBH28ejg5MiOH4iyY1mQnkg==
 
-parse-diff@^0.7.0:
-  version "0.7.1"
-  resolved "https://registry.yarnpkg.com/parse-diff/-/parse-diff-0.7.1.tgz#9b7a2451c3725baf2c87c831ba192d40ee2237d4"
-  integrity sha512-1j3l8IKcy4yRK2W4o9EYvJLSzpAVwz4DXqCewYyx2vEwk2gcf3DBPqc8Fj4XV3K33OYJ08A8fWwyu/ykD/HUSg==
+parse-diff@^0.14.0:
+  version "0.14.0"
+  resolved "https://registry.yarnpkg.com/parse-diff/-/parse-diff-0.14.0.tgz#4edd338b63b40df0a799115df66e2c8994c27b0b"
+  integrity sha512-ewM8zZPBcr31hfWC7zFWg/vb4kZok3WxfaeklQAWwDoRwfhfNCLOJIL4AaMxVbofK5UXLn7z86j19MsbPSNyzw==
 
 parse-github-url@^1.0.2:
   version "1.0.4"
@@ -576,6 +578,11 @@ parse-link-header@^2.0.0:
   integrity sha512-xjU87V0VyHZybn2RrCX5TIFGxTVZE6zqqZWMPlIKiSKuWh/X5WZdt+w1Ki1nXB+8L/KtL+nZ4iq+sfI6MrhhMw==
   dependencies:
     xtend "~4.0.1"
+
+picomatch-browser@^2.2.6:
+  version "2.2.6"
+  resolved "https://registry.yarnpkg.com/picomatch-browser/-/picomatch-browser-2.2.6.tgz#e0626204575eb49f019f2f2feac24fc3b53e7a8a"
+  integrity sha512-0ypsOQt9D4e3hziV8O4elD9uN0z/jtUEfxVRtNaAAtXIyUx9m/SzlO020i8YNL2aL/E6blOvvHQcin6HZlFy/w==
 
 picomatch@^2.3.1:
   version "2.3.2"
@@ -595,13 +602,18 @@ prettyjson@^1.2.1:
     colors "1.4.0"
     minimist "^1.2.0"
 
-qs@^6.11.1:
+qs@^6.14.0:
   version "6.17.2"
   resolved "https://registry.yarnpkg.com/qs/-/qs-6.17.2.tgz#f244a87940535edcae6881abb023aa196d1faa2f"
   integrity sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==
   dependencies:
     es-define-property "^1.0.1"
     side-channel "^1.1.1"
+
+rate-limiter-flexible@^8.0.1:
+  version "8.3.0"
+  resolved "https://registry.yarnpkg.com/rate-limiter-flexible/-/rate-limiter-flexible-8.3.0.tgz#3dd39ff8e4fb0fbee653bbea440039796a7caebf"
+  integrity sha512-mzwlfipDLlRinPgELqVDJetke6Snq26nL565m8nLWXIcWgosYSeNRgqwh7ZrZ4MfYs8CNfmLvR5SBVz3rISQsQ==
 
 readline-sync@^1.4.9:
   version "1.4.10"
