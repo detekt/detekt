@@ -147,7 +147,6 @@ class VariableNamingSpec {
     }
 
     @Test
-    @Disabled("False positive with the preview feature `companion block`, https://github.com/detekt/detekt/issues/9744")
     fun `should not flag properties in a companion block`() {
         val code = """
             data class A(
@@ -168,7 +167,6 @@ class VariableNamingSpec {
     }
 
     @Test
-    @Disabled("False positive with the preview feature `companion block`, https://github.com/detekt/detekt/issues/9744")
     fun `should not flag const properties in a companion block`() {
         val code = """
             class B {
