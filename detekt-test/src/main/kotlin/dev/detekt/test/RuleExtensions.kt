@@ -95,7 +95,9 @@ private fun KtElement.isSuppressedBy(id: RuleName): Boolean {
     return allAnnotationEntries()
         .filter { it.typeReference?.text == "Suppress" }
         .flatMap { it.valueArguments }
-        .mapNotNull { it.getArgumentExpression()?.text }
+        .mapNotNull {
+            it.getArgumentExpression()?.text.toString() // Redundant toString() due to https://youtrack.jetbrains.com/issue/KT-93011
+        }
         .map { it.replace("\"", "") }
         .any { it == id.value }
 }

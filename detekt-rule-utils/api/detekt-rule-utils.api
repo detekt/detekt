@@ -11,3 +11,4 @@ public final class dev/detekt/ruleutils/StringExtensionsKt {
 	public static final fun lastArgumentMatchesMarkdownUrlSyntax (Ljava/lang/String;)Z
 	public static final fun lastArgumentMatchesUrl (Ljava/lang/String;)Z
 }
+
