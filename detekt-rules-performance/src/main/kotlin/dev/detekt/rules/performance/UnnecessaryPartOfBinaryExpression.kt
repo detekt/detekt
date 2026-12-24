@@ -1,5 +1,7 @@
 package dev.detekt.rules.performance
 
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import dev.detekt.api.Config
 import dev.detekt.api.Entity
@@ -8,6 +10,7 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtExpression
+import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
 /**
  * This rule applies to unnecessary binary expressions, including those in `if` and `when` conditions, as well as all predicates.
@@ -40,7 +43,7 @@ class UnnecessaryPartOfBinaryExpression(config: Config) :
         val parent = expression.parent
         if (parent is KtBinaryExpression && parent.operationToken == operator) return
 
-        val expressions = expression.expressions(operator).map { it.text.replace(whiteSpace, "") }
+        val expressions = expression.expressions(operator).map { it.textWithoutWhitespace() }
         if (expressions.size != expressions.distinct().size) {
             report(Finding(Entity.from(expression), description))
         }
@@ -60,7 +63,11 @@ class UnnecessaryPartOfBinaryExpression(config: Config) :
         return expressions
     }
 
-    companion object {
-        private val whiteSpace = "\\s".toRegex()
-    }
+    /**
+     * The text of the expression without the whitespace between its tokens, so that the formatting doesn't matter.
+     * Whitespace inside string literals is kept, as it is part of the value.
+     */
+    private fun KtExpression.textWithoutWhitespace(): String =
+        collectDescendantsOfType<PsiElement> { it.firstChild == null && it !is PsiWhiteSpace }
+            .joinToString("") { it.text }
 }
