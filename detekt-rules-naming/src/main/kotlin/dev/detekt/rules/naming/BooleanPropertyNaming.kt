@@ -7,8 +7,8 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import dev.detekt.api.config
-import dev.detekt.rulehelpers.isConstant
-import dev.detekt.rulehelpers.isOverride
+import dev.detekt.psi.isConstant
+import dev.detekt.psi.isOverride
 import org.jetbrains.kotlin.analysis.api.expressions.returnType
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds

@@ -12,7 +12,7 @@ import dev.detekt.api.SourceLocation
 import dev.detekt.api.TextLocation
 import dev.detekt.api.modifiedText
 import dev.detekt.api.valueOrNull
-import dev.detekt.rulehelpers.absolutePath
+import dev.detekt.psi.absolutePath
 import io.github.ktlint.core.rule.engine.core.api.AutocorrectDecision
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.CODE_STYLE_PROPERTY
 import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig

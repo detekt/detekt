@@ -5,7 +5,8 @@ plugins {
 
 dependencies {
     compileOnly(projects.detektApi)
-    compileOnly(projects.detektRuleHelpers)
+    compileOnly(projects.detektPsiUtils)
+    implementation(projects.detektRuleUtils)
     api(libs.kotlin.analysisApiSurface)
 
     implementation(libs.kotlin.analysisApiFirDiagnostics)
@@ -13,7 +14,7 @@ dependencies {
     api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)
 
     testImplementation(projects.detektApi)
-    testRuntimeOnly(projects.detektRuleHelpers)
+    testRuntimeOnly(projects.detektPsiUtils)
     testImplementation(projects.detektTest)
     testImplementation(projects.detektTestAssertj)
     testImplementation(projects.detektTestJunit)

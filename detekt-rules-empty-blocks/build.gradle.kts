@@ -5,10 +5,10 @@ plugins {
 
 dependencies {
     compileOnly(projects.detektApi)
-    compileOnly(projects.detektRuleHelpers)
+    compileOnly(projects.detektPsiUtils)
 
     testImplementation(projects.detektApi)
-    testRuntimeOnly(projects.detektRuleHelpers)
+    testRuntimeOnly(projects.detektPsiUtils)
     testImplementation(projects.detektTest)
     testImplementation(projects.detektTestAssertj)
     testImplementation(libs.assertj.core)

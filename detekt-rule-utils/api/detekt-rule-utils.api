@@ -1,0 +1,13 @@
+public final class dev/detekt/ruleutils/FullyQualifiedNameGlobToRegexKt {
+	public static final fun fullyQualifiedNameGlobToRegex (Ljava/lang/String;)Lkotlin/text/Regex;
+}
+
+public final class dev/detekt/ruleutils/PathGlobToRegexKt {
+	public static final fun pathGlobToRegex (Ljava/lang/String;)Lkotlin/text/Regex;
+}
+
+public final class dev/detekt/ruleutils/StringExtensionsKt {
+	public static final fun lastArgumentMatchesKotlinReferenceUrlSyntax (Ljava/lang/String;)Z
+	public static final fun lastArgumentMatchesMarkdownUrlSyntax (Ljava/lang/String;)Z
+	public static final fun lastArgumentMatchesUrl (Ljava/lang/String;)Z
+}

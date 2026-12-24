@@ -8,9 +8,9 @@ import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import dev.detekt.api.config
 import dev.detekt.api.valuesWithReason
-import dev.detekt.rulehelpers.FunctionMatcher
-import dev.detekt.rulehelpers.FunctionMatcher.Companion.fromFunctionSignature
-import dev.detekt.rulehelpers.getCalleeExpressionIfAny
+import dev.detekt.psi.FunctionMatcher
+import dev.detekt.psi.FunctionMatcher.Companion.fromFunctionSignature
+import dev.detekt.psi.getCalleeExpressionIfAny
 import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession

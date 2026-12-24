@@ -7,8 +7,8 @@ import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
 import dev.detekt.api.config
-import dev.detekt.rulehelpers.isExpect
-import dev.detekt.rulehelpers.isOpen
+import dev.detekt.psi.isExpect
+import dev.detekt.psi.isOpen
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
