@@ -31,6 +31,36 @@ The following table shows the various supported suppression formats.
 
 Some rules like `TooManyFunctions` can only be suppressed by using a file level annotation `@file:Suppress("TooManyFunctions")`.
 
+**Finding unnecessary suppressions**
+
+:::info
+Enable [`UnnecessarySuppress`](../rules/style.mdx#unnecessarysuppress) alongside the rules you want to check.
+If you disable `EmptyFunctionBlock`, detekt won't flag `@Suppress("EmptyFunctionBlock")` as unnecessary.
+Running `UnnecessarySuppress` alone with `--run-rule` gives it no other rules to check.
+:::
+
+With the following configuration, detekt flags only `"EmptyFunctionBlock"` on `check`.
+The call to `equals(null)` still needs its suppression.
+
+```yaml
+style:
+  UnnecessarySuppress:
+    active: true
+  EqualsNullCall:
+    active: true
+empty-blocks:
+  EmptyFunctionBlock:
+    active: true
+```
+
+```kotlin
+@Suppress("EqualsNullCall", "EmptyFunctionBlock")
+fun check(value: String) = value.equals(null)
+```
+
+The check only considers literal rule IDs in `@Suppress` and `@SuppressWarnings` on declarations.
+It skips file-level suppressions, aliases, rule set names, `all`, ktlint rules and rules that did not run on the file.
+
 **Formatting rules suppression**
 
 Please note that rules inside the [`ktlint`](../rules/ktlint.mdx) ruleset can only be suppressed at **the file level**.
