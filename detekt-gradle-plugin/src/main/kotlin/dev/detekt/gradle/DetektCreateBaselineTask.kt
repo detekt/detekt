@@ -31,6 +31,7 @@ import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileTree
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.model.ReplacedBy
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ProviderFactory
@@ -61,6 +62,10 @@ abstract class DetektCreateBaselineTask @Inject constructor(
     init {
         description = "Creates a detekt baseline on the given --baseline path."
         group = LifecycleBasePlugin.VERIFICATION_GROUP
+
+        // Keep honouring the deprecated 'classpath' property when 'libraries' is not set.
+        @Suppress("DEPRECATION")
+        libraries.convention(classpath)
     }
 
     @get:OutputFile
@@ -77,9 +82,13 @@ abstract class DetektCreateBaselineTask @Inject constructor(
     @get:Classpath
     abstract val pluginClasspath: ConfigurableFileCollection
 
+    @get:ReplacedBy("libraries")
+    @get:Deprecated("Use 'libraries' instead.", ReplaceWith("libraries"))
+    abstract val classpath: ConfigurableFileCollection
+
     @get:Classpath
     @get:Optional
-    abstract val classpath: ConfigurableFileCollection
+    abstract val libraries: ConfigurableFileCollection
 
     @get:Internal
     abstract val friendPaths: ConfigurableFileCollection
@@ -153,7 +162,7 @@ abstract class DetektCreateBaselineTask @Inject constructor(
     internal val arguments
         get() = listOf(
             CreateBaselineArgument,
-            ClasspathArgument(classpath),
+            ClasspathArgument(libraries),
             ApiVersionArgument(apiVersion.orNull),
             LanguageVersionArgument(languageVersion.orNull),
             JvmTargetArgument(jvmTarget.orNull),
