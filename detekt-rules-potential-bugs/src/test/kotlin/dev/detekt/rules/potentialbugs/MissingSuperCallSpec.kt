@@ -247,4 +247,113 @@ class MissingSuperCallSpec(private val env: KotlinEnvironmentContainer) {
         val actual = subject.lintWithContext(env, code)
         assertThat(actual).hasSize(1)
     }
+
+    @Test
+    fun `does not report abstract override without body`() {
+        val code = """
+            package androidx.annotation
+
+            annotation class CallSuper
+
+            open class ParentClass {
+                @CallSuper
+                open fun someMethod(arg: Int) {
+                }
+            }
+
+            abstract class AbstractChild : ParentClass() {
+                abstract override fun someMethod(arg: Int)
+            }
+        """.trimIndent()
+        val actual = subject.lintWithContext(env, code)
+        assertThat(actual).isEmpty()
+    }
+
+    @Test
+    fun `does not report interface override without body`() {
+        val code = """
+            package androidx.annotation
+
+            annotation class CallSuper
+
+            interface ParentInterface {
+                @CallSuper
+                fun someMethod() {
+                }
+            }
+
+            interface ChildInterface : ParentInterface {
+                override fun someMethod()
+            }
+        """.trimIndent()
+        val actual = subject.lintWithContext(env, code)
+        assertThat(actual).isEmpty()
+    }
+
+    @Test
+    fun `reports when calling overridden method on another receiver`() {
+        val code = """
+            package androidx.annotation
+
+            annotation class CallSuper
+
+            open class ParentClass {
+                @CallSuper
+                open fun someMethod(arg: Int) {
+                }
+            }
+
+            class MyClass(private val delegate: ParentClass) : ParentClass() {
+                override fun someMethod(arg: Int) {
+                    delegate.someMethod(arg)
+                }
+            }
+        """.trimIndent()
+        val actual = subject.lintWithContext(env, code)
+        assertThat(actual).hasSize(1)
+    }
+
+    @Test
+    fun `reports when calling overridden method on this receiver`() {
+        val code = """
+            package androidx.annotation
+
+            annotation class CallSuper
+
+            open class ParentClass {
+                @CallSuper
+                open fun someMethod(arg: Int) {
+                }
+            }
+
+            class MyClass : ParentClass() {
+                override fun someMethod(arg: Int) {
+                    this.someMethod(arg)
+                }
+            }
+        """.trimIndent()
+        val actual = subject.lintWithContext(env, code)
+        assertThat(actual).hasSize(1)
+    }
+
+    @Test
+    fun `does not report expression body calling super`() {
+        val code = """
+            package androidx.annotation
+
+            annotation class CallSuper
+
+            open class ParentClass {
+                @CallSuper
+                open fun someMethod(arg: Int) {
+                }
+            }
+
+            class MyClass : ParentClass() {
+                override fun someMethod(arg: Int) = super.someMethod(arg)
+            }
+        """.trimIndent()
+        val actual = subject.lintWithContext(env, code)
+        assertThat(actual).isEmpty()
+    }
 }
