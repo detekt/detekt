@@ -33,8 +33,13 @@ Some rules like `TooManyFunctions` can only be suppressed by using a file level 
 
 **Finding unnecessary suppressions**
 
+:::info
 Enable [`UnnecessarySuppress`](../rules/style.mdx#unnecessarysuppress) alongside the rules you want to check.
-For example, with the following configuration, detekt flags only `"EmptyFunctionBlock"` on `check`.
+If you disable `EmptyFunctionBlock`, detekt won't flag `@Suppress("EmptyFunctionBlock")` as unnecessary.
+Running `UnnecessarySuppress` alone with `--run-rule` gives it no other rules to check.
+:::
+
+With the following configuration, detekt flags only `"EmptyFunctionBlock"` on `check`.
 The call to `equals(null)` still needs its suppression.
 
 ```yaml
@@ -53,9 +58,8 @@ empty-blocks:
 fun check(value: String) = value.equals(null)
 ```
 
-The check uses findings from the current analysis. Running it alone with `--run-rule` gives it no other rules to check.
-It only considers literal rule IDs in declaration-level `@Suppress` annotations. It skips file-level suppressions,
-aliases, rule set names, `all`, ktlint rules and rules that did not run on the file.
+The check only considers literal rule IDs in `@Suppress` and `@SuppressWarnings` on declarations.
+It skips file-level suppressions, aliases, rule set names, `all`, ktlint rules and rules that did not run on the file.
 
 **Formatting rules suppression**
 
