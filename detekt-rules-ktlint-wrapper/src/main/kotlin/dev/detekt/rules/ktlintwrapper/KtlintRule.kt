@@ -107,7 +107,9 @@ internal abstract class KtlintRule(config: Config, description: String) : Rule(c
     private fun emitFinding(offset: Int, message: String, canBeAutoCorrected: Boolean): Boolean {
         // Always convert KtLint offsets to lines/columns.
         // The node used to report the finding may be not the same used for the offset (e.g. in NoUnusedImports).
-        val psiElementAtOffset = checkNotNull(root.findElementAt(offset))
+        // ktlint can report an offset at the very end of the file (e.g. consecutive blank lines
+        // at EOF), where there is no element; fall back to the file itself instead of crashing.
+        val psiElementAtOffset = root.findElementAt(offset) ?: root
         if (psiElementAtOffset.isSuppressedByKtlint()) return true
 
         val (line, column) = positionByOffset(offset)
