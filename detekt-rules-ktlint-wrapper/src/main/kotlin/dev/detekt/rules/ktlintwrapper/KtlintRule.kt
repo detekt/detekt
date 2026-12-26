@@ -47,6 +47,7 @@ internal abstract class KtlintRule(config: Config, description: String) : Rule(c
     private lateinit var positionByOffset: (offset: Int) -> Pair<Int, Int>
     private lateinit var root: KtFile
     private lateinit var originalFilePath: Path
+    private var nodeBeingVisited: ASTNode? = null
 
     override fun visit(root: KtFile) {
         val fileCopy = sharedFileCopy(root)
@@ -118,7 +119,10 @@ internal abstract class KtlintRule(config: Config, description: String) : Rule(c
             text = TextLocation(offset, offset + 1),
             path = originalFilePath
         )
-        val entity = Entity.from(psiElementAtOffset, location)
+        // The signature is part of the baseline ID, so build it from the visited node as detekt 1.x did. The leaf at
+        // the offset is often whitespace, which collapses distinct findings to the same `" "` signature (#10017).
+        // Findings emitted outside a node visit (e.g. from `afterLastNode`) fall back to the element at the offset.
+        val entity = Entity.from(nodeBeingVisited?.psi ?: psiElementAtOffset, location)
 
         if (canBeAutoCorrected && autoCorrect) {
             report(Finding(entity, message, suppressReasons = listOf("Auto correct")))
@@ -154,15 +158,28 @@ internal abstract class KtlintRule(config: Config, description: String) : Rule(c
 
     private fun ASTNode.visitASTNodes() {
         if (hasPsi()) {
-            wrapping.beforeVisitChildNodes(this)
+            visiting(this) { wrapping.beforeVisitChildNodes(this) }
         }
         getChildren(null).forEach {
             it.visitASTNodes()
         }
         if (hasPsi()) {
-            wrapping.afterVisitChildNodes(this)
+            visiting(this) { wrapping.afterVisitChildNodes(this) }
         }
     }
 
     private fun ASTNode.hasPsi() = psi != null
+
+    /**
+     * Runs [block] with [node] as the node being visited. ktlint 2 no longer passes the node to the emit callback, but
+     * it emits synchronously from [StandardRule.beforeVisitChildNodes] and [StandardRule.afterVisitChildNodes].
+     */
+    private inline fun visiting(node: ASTNode, block: () -> Unit) {
+        nodeBeingVisited = node
+        try {
+            block()
+        } finally {
+            nodeBeingVisited = null
+        }
+    }
 }
