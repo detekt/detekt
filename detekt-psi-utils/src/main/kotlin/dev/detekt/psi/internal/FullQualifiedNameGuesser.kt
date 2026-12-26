@@ -2,7 +2,6 @@ package dev.detekt.psi.internal
 
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImportDirective
-import org.jetbrains.kotlin.utils.addIfNotNull
 import kotlin.LazyThreadSafetyMode.NONE
 
 internal class FullQualifiedNameGuesser(private val packageName: String?, imports: List<KtImportDirective>) {
@@ -42,7 +41,7 @@ internal class FullQualifiedNameGuesser(private val packageName: String?, import
         } else {
             mutableSetOf<String>()
                 .apply {
-                    addIfNotNull(defaultImportClasses[name])
+                    defaultImportClasses[name]?.let { add(it) }
                     if (packageName != null) {
                         add("$packageName.$name")
                     }

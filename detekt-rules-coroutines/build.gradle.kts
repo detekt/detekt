@@ -16,7 +16,6 @@ dependencies {
     testImplementation(projects.detektTestJunit)
     testImplementation(projects.detektTestUtils)
     testImplementation(libs.assertj.core)
-    testImplementation(libs.kotlin.analysisApiImplementation)
 
     testRuntimeOnly(libs.kotlinx.coroutinesTest)
     testCompileOnly(libs.jetbrains.annotations)
