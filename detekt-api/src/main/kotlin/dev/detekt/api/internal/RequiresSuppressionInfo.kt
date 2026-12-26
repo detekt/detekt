@@ -1,5 +1,6 @@
 package dev.detekt.api.internal
 
+import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 /**
@@ -11,3 +12,8 @@ interface RequiresSuppressionInfo {
      */
     var isUnusedSuppression: (KtStringTemplateExpression) -> Boolean
 }
+
+/** Whether this annotation is recognized by detekt when filtering findings. */
+fun KtAnnotationEntry.isSuppression(): Boolean = typeReference?.text in suppressionAnnotations
+
+private val suppressionAnnotations = setOf("Suppress", "SuppressWarnings")

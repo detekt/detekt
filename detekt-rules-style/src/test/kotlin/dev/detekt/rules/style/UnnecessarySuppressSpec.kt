@@ -4,14 +4,17 @@ import dev.detekt.api.Config
 import dev.detekt.test.assertj.assertThat
 import dev.detekt.test.lint
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class UnnecessarySuppressSpec {
-    @Test
-    fun `reports only the unused argument of a declaration suppression`() {
+    @ParameterizedTest
+    @ValueSource(strings = ["Suppress", "SuppressWarnings"])
+    fun `reports only the unused argument of a declaration suppression`(annotation: String) {
         val subject = UnnecessarySuppress(Config.empty)
         subject.isUnusedSuppression = { it.text == "\"EmptyFunctionBlock\"" }
         val code = """
-            @Suppress("UNUSED_PARAMETER", "EmptyFunctionBlock")
+            @$annotation("UNUSED_PARAMETER", "EmptyFunctionBlock")
             fun greet(name: String) = Unit
         """.trimIndent()
 

@@ -5,12 +5,13 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.Rule
 import dev.detekt.api.internal.RequiresSuppressionInfo
+import dev.detekt.api.internal.isSuppression
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 /**
- * Reports arguments of `@Suppress` on declarations that did not suppress any findings.
+ * Reports unused arguments of `@Suppress` and `@SuppressWarnings` on declarations.
  * Removing stale suppressions allows detekt to report new violations in the same scope.
  *
  * Only explicit rule IDs for rules run on the same file are checked. The rule ignores file-level
@@ -40,7 +41,7 @@ class UnnecessarySuppress(config: Config) :
 
         if (declaration.annotationEntries.isEmpty()) return
         declaration.annotationEntries.asSequence()
-            .filter { it.typeReference?.text == "Suppress" && it.useSiteTarget == null }
+            .filter { it.isSuppression() && it.useSiteTarget == null }
             .flatMap { it.valueArguments }
             .mapNotNull { it.getArgumentExpression() as? KtStringTemplateExpression }
             .filter { it.entries.singleOrNull() is KtLiteralStringTemplateEntry }

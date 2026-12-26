@@ -2,6 +2,7 @@ package dev.detekt.core.suppressors
 
 import dev.detekt.api.RuleName
 import dev.detekt.api.RuleSetId
+import dev.detekt.api.internal.isSuppression
 import dev.detekt.core.extractRuleName
 import org.jetbrains.kotlin.psi.KtAnnotated
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
@@ -31,7 +32,7 @@ internal fun KtElement.findSuppression(id: String, aliases: Set<String>, ruleSet
     }
 
     return allAnnotationEntries()
-        .filter { it.typeReference?.text in suppressionAnnotations }
+        .filter { it.isSuppression() }
         .flatMap { it.valueArguments }
         .mapNotNull { it.getArgumentExpression() }
         .firstOrNull { it.suppressionId() in acceptedSuppressionIds }
@@ -60,4 +61,3 @@ private fun KtElement.allAnnotationEntries(): Sequence<KtAnnotationEntry> {
 
 private val detektSuppressionPrefixRegex = "detekt[.:]".toRegex(IGNORE_CASE)
 private const val QUOTES = "\""
-private val suppressionAnnotations = setOf("Suppress", "SuppressWarnings")

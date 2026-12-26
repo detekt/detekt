@@ -387,12 +387,13 @@ class SuppressionsSpec {
             assertThat(unused.message).contains(id)
         }
 
-        @Test
-        fun `only the closest matching declaration consumes a finding`() {
+        @ParameterizedTest
+        @ValueSource(strings = ["Suppress", "SuppressWarnings"])
+        fun `only the closest matching declaration consumes a finding`(annotation: String) {
             val code = """
-                @Suppress("EmptyFunctionBlock")
+                @$annotation("EmptyFunctionBlock")
                 class Example {
-                    @Suppress("empty-blocks:EmptyFunctionBlock")
+                    @$annotation("empty-blocks:EmptyFunctionBlock")
                     fun empty() {}
                 }
             """.trimIndent()
