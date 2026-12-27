@@ -32,6 +32,17 @@ search-and-replace; the only conceptually new piece is the Analysis API for rule
 detekt itself is built and tested against the latest JDK 25, Kotlin 2.4, Gradle 9.x and AGP 9.x.
 See the [compatibility table](/docs/introduction/compatibility) for the exact versions each release was built with.
 
+On Kotlin 2.1, set the language version of the detekt tasks, because detekt can't analyse code at 2.1:
+
+```kotlin
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+    languageVersion = "2.2"
+}
+tasks.withType<dev.detekt.gradle.DetektCreateBaselineTask>().configureEach {
+    languageVersion = "2.2"
+}
+```
+
 ### Gradle plugin IDs
 
 The main plugin ID changed from `io.gitlab.arturbosch.detekt` to `dev.detekt`:
