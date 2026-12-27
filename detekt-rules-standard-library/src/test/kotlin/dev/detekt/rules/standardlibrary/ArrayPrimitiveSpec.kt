@@ -263,4 +263,31 @@ class ArrayPrimitiveSpec(val env: KotlinEnvironmentContainer) {
             assertThat(subject.lintWithContext(env, code)).isEmpty()
         }
     }
+
+    @Nested
+    inner class `context function types` {
+        @Test
+        fun `reports Array of primitive in valid context function type`() {
+            val code = "fun test(f: context(Array<Int>) () -> Unit) {}"
+            assertThat(subject.lintWithContext(env, code)).hasSize(1)
+        }
+
+        @Test
+        fun `does not crash on malformed dot context function type`() {
+            val code = "fun test(f: context(.String) () -> Unit) {}"
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+
+        @Test
+        fun `does not crash on malformed diamond context function type`() {
+            val code = "fun test(f: context(<>.String) () -> Unit) {}"
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+
+        @Test
+        fun `does not crash on suspend context function type with malformed and missing types`() {
+            val code = "val x: suspend context(.String) (Array<Missing>) -> .Int = TODO()"
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+    }
 }

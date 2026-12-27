@@ -77,11 +77,15 @@ class ArrayPrimitive(config: Config) :
             .forEach { report(Finding(Entity.from(it), description)) }
     }
 
-    private fun KtTypeReference.isArrayPrimitive(): Boolean =
-        analyze(this) {
+    private fun KtTypeReference.isArrayPrimitive(): Boolean {
+        // Malformed syntax (e.g. context(.String) () -> Unit, KT-77222) can produce an empty KtTypeReference
+        // whose Analysis API `type` lookup throws InvalidFirElementTypeException instead of returning an error type.
+        if (typeElement == null) return false
+        return analyze(this) {
             type.symbol?.classId == StandardClassIds.Array &&
                 type.arrayElementType?.classId in KaStandardTypeClassIds.PRIMITIVES
         }
+    }
 
     companion object {
         private val factoryMethodFqNames = listOf(
