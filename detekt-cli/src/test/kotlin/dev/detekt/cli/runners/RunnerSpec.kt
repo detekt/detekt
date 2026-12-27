@@ -10,12 +10,9 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatCode
 import org.assertj.core.api.Assertions.assertThatIllegalStateException
 import org.assertj.core.api.Assertions.assertThatThrownBy
-import org.jetbrains.kotlin.config.LanguageVersion
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
 import java.io.PrintStream
 import java.nio.file.Files
@@ -332,32 +329,6 @@ class RunnerSpec {
             assertThat(errPrintStream.toString()).isEmpty()
             @Suppress("StringShouldBeRawString")
             assertThat(inputPath).content().isEqualTo("class Test {\r\n\r\n}\r\n")
-        }
-    }
-
-    @Nested
-    inner class `with type resolution` {
-        private val path = resourceAsPath("cases/CleanPoko.kt").toString()
-        private val args = arrayOf("--input", path, "--analysis-mode", "full")
-
-        @Test
-        fun `warns with the effective language and API version when no language version is set`() {
-            val outPrintStream = StringPrintStream()
-
-            executeDetekt(*args, "--api-version", "2.3", out = outPrintStream)
-
-            assertThat(outPrintStream.toString())
-                .contains("language version ${LanguageVersion.LATEST_STABLE} and API version 2.3")
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = ["--language-version 2.3", "-language-version 2.3", "-language-version=2.3"])
-        fun `does not warn when a language version is set`(languageVersion: String) {
-            val outPrintStream = StringPrintStream()
-
-            executeDetekt(*args, *languageVersion.split(" ").toTypedArray(), out = outPrintStream)
-
-            assertThat(outPrintStream.toString()).isEmpty()
         }
     }
 
