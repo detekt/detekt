@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
+import org.jetbrains.kotlin.psi.KtSuperExpression
 import org.jetbrains.kotlin.psi.psiUtil.anyDescendantOfType
 
 /**
@@ -69,7 +70,7 @@ class MissingSuperCall(config: Config) :
     override fun visitNamedFunction(function: KtNamedFunction) {
         super.visitNamedFunction(function)
 
-        if (!function.hasModifier(KtTokens.OVERRIDE_KEYWORD)) return
+        if (!function.hasModifier(KtTokens.OVERRIDE_KEYWORD) || !function.hasBody()) return
 
         analyze(function) {
             val superFunctionId = function.symbol.allOverriddenSymbols.firstOrNull {
@@ -77,6 +78,7 @@ class MissingSuperCall(config: Config) :
             }?.callableId ?: return
 
             val hasSuperCall = function.anyDescendantOfType<KtQualifiedExpression> { expression ->
+                if (expression.receiverExpression !is KtSuperExpression) return@anyDescendantOfType false
                 val symbol = expression.resolveToCall()?.singleFunctionCallOrNull()?.symbol
                     ?: return@anyDescendantOfType false
                 (symbol.allOverriddenSymbols + symbol).any { it.callableId == superFunctionId }
