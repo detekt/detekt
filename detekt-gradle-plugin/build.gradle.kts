@@ -73,8 +73,6 @@ testing {
             dependencies {
                 implementation(libs.assertj.core)
                 implementation(libs.kotlin.gradle.plugin)
-                implementation(libs.kotlin.gradlePluginAnnotations)
-                implementation(libs.kotlin.gradlePluginApi)
                 runtimeOnly(gradleKotlinDsl())
             }
         }

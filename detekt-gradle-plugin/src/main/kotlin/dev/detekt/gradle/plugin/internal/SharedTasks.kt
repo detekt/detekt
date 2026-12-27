@@ -11,8 +11,6 @@ import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.ExplicitApiMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
@@ -48,7 +46,6 @@ internal fun Project.registerJvmCompilationDetektTask(
         )
         detektTask.languageVersion.convention(
             siblingTask.flatMap { it.compilerOptions.languageVersion }.map { it.version }
-                .orElse(compilerLanguageVersion())
         )
         /* Note: jvmTarget convention is also set in setDetektTaskDefaults. There may be a race between setting it here
            as well, but they should both set the same value. This should possibly be revisited in the future. */
@@ -108,7 +105,6 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
         )
         createBaselineTask.languageVersion.convention(
             siblingTask.flatMap { it.compilerOptions.languageVersion }.map { it.version }
-                .orElse(compilerLanguageVersion())
         )
         /* Note: jvmTarget convention is also set in setCreateBaselineTaskDefaults. There may be a race between setting
            it here as well, but they should both set the same value. This should possibly be revisited in the future. */
@@ -148,13 +144,6 @@ internal fun Project.mapExplicitArgMode(): Provider<String> =
             else -> null
         }
     }
-
-// Can go once Kotlin 2.5.20 is the oldest supported version, see https://youtrack.jetbrains.com/issue/KT-92039
-@OptIn(ExperimentalKotlinGradlePluginApi::class, ExperimentalBuildToolsApi::class)
-private fun Project.compilerLanguageVersion(): Provider<String> =
-    provider { extensions.getByType(KotlinBaseExtension::class.java) }
-        .flatMap { it.compilerVersion }
-        .map { it.split(".").take(2).joinToString(".") }
 
 private fun Project.sourceProvider(compilation: KotlinCompilation<*>): ConfigurableFileCollection =
     objects.fileCollection().from(

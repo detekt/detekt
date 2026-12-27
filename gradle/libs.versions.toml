@@ -38,7 +38,6 @@ junit-jupiterApi = { module = "org.junit.jupiter:junit-jupiter-api", version = "
 
 # This represents the oldest Kotlin version that is supported by detekt's Gradle plugin.
 # This should only be updated when updating the minimum version supported by detekt's Gradle plugin.
-kotlin-gradlePluginAnnotations = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin-annotations", version = "2.1.0" }
 kotlin-gradlePluginApi = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin-api", version = "2.1.0" }
 
 assertj-core = { module = "org.assertj:assertj-core", version = "3.27.7" }
