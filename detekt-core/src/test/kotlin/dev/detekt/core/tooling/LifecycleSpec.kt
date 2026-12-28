@@ -17,7 +17,9 @@ class LifecycleSpec {
     fun `warns with the effective language and API version when no language version is set`() {
         val output = analyzeFull { apiVersion = "2.3" }
 
-        assertThat(output).contains("language version ${LanguageVersion.LATEST_STABLE} and API version 2.3")
+        assertThat(output)
+            .contains("No language version is set.")
+            .contains("language version ${LanguageVersion.LATEST_STABLE} and API version 2.3")
     }
 
     @Test
@@ -29,8 +31,8 @@ class LifecycleSpec {
 
     @ParameterizedTest
     @ValueSource(strings = ["-language-version 2.3", "-language-version=2.3"])
-    fun `does not warn when a language version is set in the free compiler arguments`(languageVersion: String) {
-        val output = analyzeFull { freeCompilerArgs = languageVersion.split(" ") }
+    fun `does not warn when a language version is set in the free compiler arguments`(args: String) {
+        val output = analyzeFull { freeCompilerArgs = args.split(" ") }
 
         assertThat(output).isEmpty()
     }
