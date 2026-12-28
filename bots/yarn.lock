@@ -393,9 +393,9 @@ es-object-atoms@^1.0.0, es-object-atoms@^1.1.1:
     es-errors "^1.3.0"
 
 fast-json-patch@^3.0.0-1:
-  version "3.2.0"
-  resolved "https://registry.yarnpkg.com/fast-json-patch/-/fast-json-patch-3.2.0.tgz#b4106d0dc9c2eb94f247443741af9a5fba6219d6"
-  integrity sha512-JQ78E0/weVAUtOee0I+slR2iSdCVy6X88YHHYe5iBQB/QBD61mjYa9DZ0JZexBPoBrf0saegEDmvb26me4FksQ==
+  version "3.2.1"
+  resolved "https://registry.yarnpkg.com/fast-json-patch/-/fast-json-patch-3.2.1.tgz#0f941085fd66ffe7ea781d931e701c37c4e757f5"
+  integrity sha512-Brt3h3grOafqydLKpK7TClnIHFE9ScO0oLiaic+m3N+3eVDh5JVmpWgusp1HhDOx0P31SfCpXug0syv75zlzCQ==
 
 fill-range@^7.1.1:
   version "7.1.1"
@@ -563,9 +563,9 @@ override-require@^1.1.1:
   integrity sha512-eoJ9YWxFcXbrn2U8FKT6RV+/Kj7fiGAB1VvHzbYKt8xM5ZuKZgCGvnHzDxmreEjcBH28ejg5MiOH4iyY1mQnkg==
 
 parse-diff@^0.14.0:
-  version "0.14.0"
-  resolved "https://registry.yarnpkg.com/parse-diff/-/parse-diff-0.14.0.tgz#4edd338b63b40df0a799115df66e2c8994c27b0b"
-  integrity sha512-ewM8zZPBcr31hfWC7zFWg/vb4kZok3WxfaeklQAWwDoRwfhfNCLOJIL4AaMxVbofK5UXLn7z86j19MsbPSNyzw==
+  version "0.14.1"
+  resolved "https://registry.yarnpkg.com/parse-diff/-/parse-diff-0.14.1.tgz#d1cc935087a27086cb0de3d80a93307e00e41c40"
+  integrity sha512-3zgrFatOMEpUtT/DESxxNoRWD0IwC/PfsEtGW7BvFDwkZKM9DaKccVRbNmw8Uqdsdfq2IlH3l7HmXonESylt+Q==
 
 parse-github-url@^1.0.2:
   version "1.0.4"
