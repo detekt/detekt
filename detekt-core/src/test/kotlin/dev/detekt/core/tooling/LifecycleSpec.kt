@@ -8,6 +8,8 @@ import dev.detekt.tooling.dsl.CompilerSpecBuilder
 import org.assertj.core.api.Assertions.assertThat
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 
 class LifecycleSpec {
 
@@ -25,9 +27,10 @@ class LifecycleSpec {
         assertThat(output).isEmpty()
     }
 
-    @Test
-    fun `does not warn when a language version is set in the free compiler arguments`() {
-        val output = analyzeFull { freeCompilerArgs = listOf("-language-version=2.3") }
+    @ParameterizedTest
+    @ValueSource(strings = ["-language-version 2.3", "-language-version=2.3"])
+    fun `does not warn when a language version is set in the free compiler arguments`(languageVersion: String) {
+        val output = analyzeFull { freeCompilerArgs = languageVersion.split(" ") }
 
         assertThat(output).isEmpty()
     }
@@ -46,8 +49,9 @@ class LifecycleSpec {
             }
         }
 
-        AnalysisFacade(spec).run()
+        val result = AnalysisFacade(spec).run()
 
+        assertThat(result.error).isNull()
         return actual.toString()
     }
 }
