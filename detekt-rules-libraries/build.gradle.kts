@@ -6,6 +6,7 @@ plugins {
 dependencies {
     compileOnly(projects.detektApi)
     compileOnly(projects.detektPsiUtils)
+    implementation(projects.detektRuleUtils)
 
     testImplementation(projects.detektApi)
     testRuntimeOnly(projects.detektPsiUtils)

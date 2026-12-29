@@ -82,6 +82,12 @@ Several modules were renamed to make their purpose clearer:
 `detekt-report-txt` and `detekt-sample-extensions` were removed. `detekt-test` was split — see
 [Testing rules](#testing-rules).
 
+`detekt-psi-utils` remains the artifact for PSI helpers. Non-PSI string helpers used only by rules
+are now in the new `detekt-rule-utils` artifact. If a custom rule uses `pathGlobToRegex`,
+`fullyQualifiedNameGlobToRegex`, or the URL matching helpers, add `dev.detekt:detekt-rule-utils:2.0.0`
+to its dependencies; these helpers moved to the `dev.detekt.ruleutils` package.
+
+
 If you referenced any of these artifacts directly (for example through `detektPlugins(...)` for
 the formatting wrapper), update the coordinates accordingly:
 
@@ -550,7 +556,8 @@ Kotlin compiler's shaded IntelliJ classes.
 |--------------------------------------------|--------------------|
 | `io.gitlab.arturbosch.detekt.api`           | `dev.detekt.api`   |
 | `io.gitlab.arturbosch.detekt.api.internal`  | `dev.detekt.api` (most of it is public now) |
-| `io.gitlab.arturbosch.detekt.rules` (psi-utils helpers) | `dev.detekt.psi` |
+| `io.gitlab.arturbosch.detekt.rules` (PSI helpers) | `dev.detekt.psi` |
+| `io.gitlab.arturbosch.detekt.rules` (rule string helpers) | `dev.detekt.ruleutils` |
 | `io.github.detekt.psi`                      | `dev.detekt.psi`   |
 | `io.github.detekt.tooling`                  | `dev.detekt.tooling` |
 | `io.github.detekt.test.utils`               | `dev.detekt.test.utils` |

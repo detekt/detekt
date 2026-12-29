@@ -7,6 +7,7 @@ dependencies {
     compileOnly(projects.detektApi)
     compileOnly(projects.detektMetrics)
     compileOnly(projects.detektPsiUtils)
+    implementation(projects.detektRuleUtils)
 
     implementation(libs.kotlin.analysisApiImplementation)
     api(libs.kotlin.analysisApiIntellijApiSurfaceComponents)

@@ -10,7 +10,7 @@ import dev.detekt.api.config
 import dev.detekt.psi.isActual
 import dev.detekt.psi.isOpen
 import dev.detekt.psi.isOverride
-import dev.detekt.psi.pathGlobToRegex
+import dev.detekt.ruleutils.pathGlobToRegex
 import org.jetbrains.kotlin.psi.KtConstantExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction

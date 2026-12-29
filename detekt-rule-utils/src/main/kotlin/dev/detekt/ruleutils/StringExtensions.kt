@@ -1,4 +1,4 @@
-package dev.detekt.psi
+package dev.detekt.ruleutils
 
 import java.net.URL
 
