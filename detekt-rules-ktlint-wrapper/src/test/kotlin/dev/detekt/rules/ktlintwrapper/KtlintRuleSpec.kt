@@ -2,6 +2,7 @@ package dev.detekt.rules.ktlintwrapper
 
 import dev.detekt.api.Config
 import dev.detekt.rules.ktlintwrapper.wrappers.ChainWrapping
+import dev.detekt.rules.ktlintwrapper.wrappers.NoConsecutiveBlankLines
 import dev.detekt.rules.ktlintwrapper.wrappers.NoLineBreakBeforeAssignment
 import dev.detekt.test.assertj.assertThat
 import dev.detekt.test.lint
@@ -172,5 +173,12 @@ class KtlintRuleSpec {
         assertThat(findings).anySatisfy { finding ->
             assertThat(finding.location.path).isEqualTo(expectedPath)
         }
+    }
+
+    @Test
+    fun `reports consecutive blank lines at the end of the file instead of crashing`() {
+        val findings = NoConsecutiveBlankLines(Config.empty).lint("class Example\n\n")
+
+        assertThat(findings).hasSize(1)
     }
 }
