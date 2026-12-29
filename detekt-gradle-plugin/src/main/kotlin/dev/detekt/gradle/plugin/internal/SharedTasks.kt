@@ -33,7 +33,9 @@ internal fun Project.registerJvmCompilationDetektTask(
         val siblingTask = compilation.compileTaskProvider.map { it as KotlinJvmCompile }
 
         detektTask.source(source)
-        detektTask.libraries.convention(
+        // 'libraries' falls back to 'classpath', so setting either one overrides these defaults.
+        @Suppress("DEPRECATION")
+        detektTask.classpath.convention(
             classes,
             siblingTask.flatMap { it.libraries.elements }
         )
@@ -92,6 +94,8 @@ internal fun Project.registerJvmCompilationCreateBaselineTask(
         val siblingTask = compilation.compileTaskProvider.map { it as KotlinJvmCompile }
 
         createBaselineTask.source(source)
+        // 'libraries' falls back to 'classpath', so setting either one overrides these defaults.
+        @Suppress("DEPRECATION")
         createBaselineTask.classpath.convention(
             classes,
             siblingTask.flatMap { it.libraries.elements }

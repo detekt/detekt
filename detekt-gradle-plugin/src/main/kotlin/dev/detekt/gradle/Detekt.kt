@@ -180,6 +180,10 @@ abstract class Detekt @Inject constructor(
 
     init {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
+
+        // Keep honouring the deprecated 'classpath' property when 'libraries' is not set.
+        @Suppress("DEPRECATION")
+        libraries.convention(classpath)
     }
 
     @get:Internal
