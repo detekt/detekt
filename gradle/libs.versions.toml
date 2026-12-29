@@ -28,7 +28,7 @@ android-gradleApi = { module = "com.android.tools.build:gradle-api", version = "
 # Pinned so DGP compiles against a fixed Gradle API version, independent of the build-time Gradle.
 # This should be set to the oldest Gradle version supported by KGP, but 8.14.3 is the earliest published Gradle API, so
 # we need to be on a newer version until KGP minimum version gets bumped higher (https://youtrack.jetbrains.com/issue/KT-84114)
-gradle-publicApi = { module = "org.gradle.experimental:gradle-public-api", version = "8.14.3" }
+gradle-publicApi = { module = "org.gradle.experimental:gradle-public-api", version = "8.14.9" }
 github-api = { module = "org.kohsuke:github-api", version = "1.330" }
 jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version = "2.23.1" }
 
