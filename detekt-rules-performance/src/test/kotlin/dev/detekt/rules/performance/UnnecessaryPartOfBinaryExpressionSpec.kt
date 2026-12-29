@@ -190,6 +190,69 @@ class UnnecessaryPartOfBinaryExpressionSpec {
     }
 
     @Test
+    fun `verify operands that only differ in their formatting detected`() {
+        val code = """
+            fun bar(list: List<Int>) {
+                if (list.contains(1) ||
+                    list
+                        .contains( 1 )
+                ) {
+                    //TODO
+                }
+            }
+        """.trimIndent()
+
+        val findings = UnnecessaryPartOfBinaryExpression(Config.empty).lint(code)
+        assertThat(findings).hasSize(1)
+    }
+
+    @Test
+    fun `verify operands with the same string literal detected`() {
+        val code = """
+            fun bar(text: String) {
+                if (text == "a b" || text == "a b") {
+                    //TODO
+                }
+            }
+        """.trimIndent()
+
+        val findings = UnnecessaryPartOfBinaryExpression(Config.empty).lint(code)
+        assertThat(findings).singleElement()
+            .hasStartSourceLocation(2, 9)
+    }
+
+    @Test
+    fun `does not report string literals that only differ in whitespace`() {
+        val code = """
+            fun bar(text: String) {
+                if (text.startsWith("//endregion") || text.startsWith("// endregion")) {
+                    //TODO
+                }
+                if (text == " " || text == "") {
+                    //TODO
+                }
+            }
+        """.trimIndent()
+
+        val findings = UnnecessaryPartOfBinaryExpression(Config.empty).lint(code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `does not report string templates that only differ in whitespace`() {
+        val code = $$"""
+            fun bar(a: String, ab: String, text: String) {
+                if (text == "$a b" || text == "$ab") {
+                    //TODO
+                }
+            }
+        """.trimIndent()
+
+        val findings = UnnecessaryPartOfBinaryExpression(Config.empty).lint(code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
     fun `verify object-foo && object-foo detected`() {
         val code = """
             class Bar(val bar: Boolean)
