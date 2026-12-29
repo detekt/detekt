@@ -140,7 +140,7 @@ jobs:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run with allWarningsAsErrors
-        run: ./gradlew compileKotlin compileTestKotlin compileTestFixturesKotlin -PwarningsAsErrors=true
+        run: ./gradlew compileKotlin compileTestKotlin compileTestFixturesKotlin
 
   build-detekt-sample-extensions:
     runs-on: ubuntu-latest

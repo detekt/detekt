@@ -16,7 +16,11 @@ dependencies {
 
 kotlin {
     compilerOptions {
-        allWarningsAsErrors = providers.gradleProperty("warningsAsErrors").orNull.toBoolean()
+        allWarningsAsErrors = if (providers.environmentVariable("CI").isPresent) {
+            true
+        } else {
+            providers.gradleProperty("warningsAsErrors").orNull.toBoolean()
+        }
     }
 }
 
