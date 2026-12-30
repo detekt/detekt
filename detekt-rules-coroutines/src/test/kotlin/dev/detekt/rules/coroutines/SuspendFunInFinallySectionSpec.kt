@@ -165,7 +165,7 @@ class SuspendFunInFinallySectionSpec(private val env: KotlinEnvironmentContainer
                     try {
                         yield()
                     } finally {
-                        withContext(NonCancellable + Job()) { test() }
+                        withContext(NonCancellable + Dispatchers.IO + Job()) { test() }
                         withContext(NonCancellable) {
                             withContext(Job()) { test() }
                         }

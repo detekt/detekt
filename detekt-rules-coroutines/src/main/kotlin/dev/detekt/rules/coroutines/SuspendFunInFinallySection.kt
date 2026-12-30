@@ -100,22 +100,17 @@ class SuspendFunInFinallySection(config: Config) :
             ?.asString() == WITH_CONTEXT_FQ_NAME
 
     context(_: KaSession)
-    private fun classifyContext(expression: KtExpression): ContextKind {
-        val unwrapped = KtPsiUtil.safeDeparenthesize(expression)
+    private fun classifyContext(expression: KtExpression?): ContextKind {
+        val unwrapped = expression?.let(KtPsiUtil::safeDeparenthesize)
         return when {
-            unwrapped is KtBinaryExpression && unwrapped.operationToken == KtTokens.PLUS -> {
-                val rightKind = unwrapped.right?.let { classifyContext(it) } ?: ContextKind.OTHER
-                if (rightKind != ContextKind.OTHER) {
-                    rightKind
-                } else {
-                    unwrapped.left?.let { classifyContext(it) } ?: ContextKind.OTHER
-                }
-            }
+            unwrapped is KtBinaryExpression && unwrapped.operationToken == KtTokens.PLUS ->
+                classifyContext(unwrapped.right).takeIf { it != ContextKind.OTHER }
+                    ?: classifyContext(unwrapped.left)
 
-            unwrapped.expressionType?.expandedSymbol?.classId == NON_CANCELLABLE_CLASS_ID ->
+            unwrapped?.expressionType?.expandedSymbol?.classId == NON_CANCELLABLE_CLASS_ID ->
                 ContextKind.NON_CANCELLABLE
 
-            unwrapped.expressionType?.isSubtypeOf(JOB_CLASS_ID) == true ->
+            unwrapped?.expressionType?.isSubtypeOf(JOB_CLASS_ID) == true ->
                 ContextKind.OVERRIDES_JOB
 
             else -> ContextKind.OTHER
