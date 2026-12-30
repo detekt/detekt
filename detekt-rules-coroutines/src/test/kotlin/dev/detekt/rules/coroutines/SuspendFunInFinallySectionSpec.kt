@@ -109,6 +109,82 @@ class SuspendFunInFinallySectionSpec(private val env: KotlinEnvironmentContainer
     }
 
     @Test
+    fun `does not report suspend function in combined NonCancellable context`() {
+        val code = """
+            import kotlinx.coroutines.*
+
+            fun main(): Unit = runBlocking {
+                launch {
+                    try {
+                        yield()
+                    } finally {
+                        withContext(NonCancellable + Dispatchers.IO) { test() }
+                        withContext(Dispatchers.IO + NonCancellable) { test() }
+                        withContext(NonCancellable + Dispatchers.IO + CoroutineName("cleanup")) { test() }
+                        withContext((NonCancellable + Dispatchers.IO)) { test() }
+                    }
+                }
+            }
+
+            suspend fun test() { yield() }
+        """.trimIndent()
+        val findings = subject.lintWithContext(env, code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `does not report suspend function in nested withContext inside NonCancellable`() {
+        val code = """
+            import kotlinx.coroutines.*
+
+            fun main(): Unit = runBlocking {
+                launch {
+                    try {
+                        yield()
+                    } finally {
+                        withContext(NonCancellable) {
+                            withContext(Dispatchers.IO) { test() }
+                        }
+                    }
+                }
+            }
+
+            suspend fun test() { yield() }
+        """.trimIndent()
+        val findings = subject.lintWithContext(env, code)
+        assertThat(findings).isEmpty()
+    }
+
+    @Test
+    fun `report suspend function when Job overrides NonCancellable`() {
+        val code = """
+            import kotlinx.coroutines.*
+
+            fun main(): Unit = runBlocking {
+                launch {
+                    try {
+                        yield()
+                    } finally {
+                        withContext(NonCancellable + Job()) { test() }
+                        withContext(NonCancellable) {
+                            withContext(Job()) { test() }
+                        }
+                    }
+                }
+            }
+
+            suspend fun test() { yield() }
+        """.trimIndent()
+        val findings = subject.lintWithContext(env, code)
+        assertThat(findings).satisfiesExactlyInAnyOrder(
+            { assertThat(it).hasTextLocation("withContext".find(1)(code)) },
+            { assertThat(it).hasTextLocation("test".find(1)(code)) },
+            { assertThat(it).hasTextLocation("withContext".find(3)(code)) },
+            { assertThat(it).hasTextLocation("test".find(2)(code)) },
+        )
+    }
+
+    @Test
     fun `my test`() {
         val code = """
             import kotlinx.coroutines.*
