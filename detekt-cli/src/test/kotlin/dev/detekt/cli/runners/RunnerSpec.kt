@@ -255,6 +255,8 @@ class RunnerSpec {
 
             val output = runInNewProcess(
                 classpath = System.getProperty("java.class.path"),
+                "--base-path",
+                tempDir.toString(),
                 "--input",
                 tempDir.toString(),
                 "--auto-correct",
