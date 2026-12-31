@@ -8,8 +8,11 @@ import dev.detekt.core.extractRuleName
 import dev.detekt.tooling.api.spec.RulesSpec
 import java.util.ServiceLoader
 
+internal fun ClassLoader.loadRuleSetProviders(): List<RuleSetProvider> =
+    ServiceLoader.load(RuleSetProvider::class.java, this).toList()
+
 fun ProcessingSettings.createRuleProviders(): List<RuleSetProvider> {
-    val ruleSetProviders = ServiceLoader.load(RuleSetProvider::class.java, pluginLoader)
+    val ruleSetProviders = pluginLoader.loadRuleSetProviders()
         .filterNot { it.ruleSetId.value in spec.extensionsSpec.disabledExtensions }
 
     return when (val runPolicy = spec.rulesSpec.runPolicy) {

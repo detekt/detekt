@@ -2,6 +2,7 @@ package dev.detekt.core
 
 import dev.detekt.api.Config
 import dev.detekt.api.SetupContext
+import dev.detekt.core.rules.loadRuleSetProviders
 import dev.detekt.core.settings.ClassloaderAware
 import dev.detekt.core.settings.EnvironmentAware
 import dev.detekt.core.settings.EnvironmentFacade
@@ -26,11 +27,12 @@ class ProcessingSettings private constructor(
     val spec: ProcessingSpec,
     override val config: Config,
     val monitor: PerformanceMonitor,
+    extensionFacade: ExtensionFacade,
     private val environmentAware: EnvironmentFacade,
 ) : AutoCloseable,
     LoggingAware by LoggingFacade(spec.loggingSpec),
     EnvironmentAware by environmentAware,
-    ClassloaderAware by ExtensionFacade(spec.extensionsSpec.plugins),
+    ClassloaderAware by extensionFacade,
     SetupContext {
 
     override val configUris: Collection<URI> = spec.configSpec.extractUris()
@@ -46,6 +48,9 @@ class ProcessingSettings private constructor(
         spec,
         config,
         monitor,
+        // Creating a provider may start a Kotlin compiler (ktlint does), which would replace the global state of an
+        // environment that already exists.
+        ExtensionFacade(spec.extensionsSpec.plugins).apply { pluginLoader.loadRuleSetProviders() },
         EnvironmentFacade(spec.projectSpec, spec.compilerSpec, spec.loggingSpec),
     )
 
