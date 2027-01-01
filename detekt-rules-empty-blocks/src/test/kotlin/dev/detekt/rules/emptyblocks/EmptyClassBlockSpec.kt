@@ -71,7 +71,6 @@ class EmptyClassBlockSpec {
     }
 
     @Test
-    @Disabled("False positive with the preview feature `companion block`, https://github.com/detekt/detekt/issues/9744")
     fun `does not report a class whose body only contains a companion block`() {
         val code = """
             data class A(
