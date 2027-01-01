@@ -318,10 +318,10 @@ core-js@^3.8.2:
   resolved "https://registry.yarnpkg.com/core-js/-/core-js-3.52.0.tgz#1a5141b7c683adc86c055e1f5a8c4bfd8192733b"
   integrity sha512-mlIMGqd1XxzbdIJzEYnhj5V/z4ciyZ4V4xsw13z2ZINqviuET66XPGcqsUIWd4pcu7DIc9Ar/p9iwZV6PNDviA==
 
-danger@14.2.2:
-  version "14.2.2"
-  resolved "https://registry.yarnpkg.com/danger/-/danger-14.2.2.tgz#e8be293357a4452d060d2b586bc713adbbdc4e72"
-  integrity sha512-nhGNYvwg4Ehuz9ICCHiJSLoHjIb7guD1nxBObCCRP1y1MygkNf1WfFuj70PmE2sTG5b7Ns7AD6byBt4ZlYEHwQ==
+danger@14.3.0:
+  version "14.3.0"
+  resolved "https://registry.yarnpkg.com/danger/-/danger-14.3.0.tgz#f4cc885258b9e5fdb0b553b8b7adcd25b293ed4c"
+  integrity sha512-oDaeUMj9EzVO90hi2ASw9GcWqIlREFV00dWXezVUbU1JasosBi3au5xbVHH6rDS8c69Q3JcEXK+Uv+h9eoa4Qw==
   dependencies:
     "@gitbeaker/rest" "^43.8.0"
     "@octokit/rest" "^20.1.2"
