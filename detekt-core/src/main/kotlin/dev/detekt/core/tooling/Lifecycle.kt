@@ -36,6 +36,7 @@ internal class Lifecycle(
         measure(Phase.ValidateConfig) { checkConfiguration(settings, baselineConfig) }
         val filesToAnalyze = measure(Phase.Parsing) { settings.ktFiles }
         if (settings.spec.projectSpec.analysisMode == AnalysisMode.Full) {
+            warnIfLanguageVersionIsNotSet()
             measure(Phase.ValidateClasspath) { validateClasspath(filesToAnalyze) }
         }
         val analysisMode = settings.spec.projectSpec.analysisMode
@@ -58,6 +59,18 @@ internal class Lifecycle(
         }
 
         return measure(Phase.Reporting) { handleReportingExtensions(settings, result) }
+    }
+
+    private fun warnIfLanguageVersionIsNotSet() {
+        val spec = settings.spec.compilerSpec
+        if (spec.languageVersion != null || spec.freeCompilerArgs.any { it.startsWith("-language-version") }) return
+
+        val effective = settings.languageVersionSettings
+        val header = "No language version is set. The code is analyzed with language version " +
+            "${effective.languageVersion} and API version ${effective.apiVersion}."
+        val suggestion = "\nRun detekt CLI with --language-version or set `kotlin { compilerOptions { " +
+            "languageVersion = ... } }` in Gradle to use the version your project compiles with."
+        settings.info(header + suggestion)
     }
 
     private fun validateClasspath(files: List<KtFile>) {
