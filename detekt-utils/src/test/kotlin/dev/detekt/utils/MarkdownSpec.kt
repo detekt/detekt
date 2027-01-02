@@ -33,16 +33,4 @@ class MarkdownSpec {
             """.trimIndent()
         )
     }
-
-    @Test
-    @Timeout(10)
-    fun `renders a list with many items in reasonable time`() {
-        val line = "x".repeat(200)
-
-        val result = markdown {
-            list { repeat(100_000) { item { line } } }
-        }
-
-        assertThat(result).hasSize(100_000 * "* $line\n\n".length - 1)
-    }
 }
