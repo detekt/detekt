@@ -2,19 +2,21 @@
 
 package dev.detekt.utils
 
-sealed class Markdown(open var content: String = "") {
+sealed class Markdown {
+    private val builder = StringBuilder()
+
+    val content: String
+        get() = builder.toString()
+
     fun append(value: String) {
         if (value.isEmpty()) return
-        content = if (content.isEmpty()) {
-            value
-        } else {
-            "$content\n$value"
-        }
+        if (builder.isNotEmpty()) builder.append('\n')
+        builder.append(value)
     }
 }
 
-data class MarkdownContent(override var content: String = "") : Markdown()
-data class MarkdownList(override var content: String = "") : Markdown()
+class MarkdownContent : Markdown()
+class MarkdownList : Markdown()
 
 inline fun markdown(content: MarkdownContent.() -> Unit): String =
     MarkdownContent().let { markdown ->
@@ -49,9 +51,7 @@ fun MarkdownContent.emptyLine(): Unit = append("")
 inline fun MarkdownContent.list(listContent: MarkdownList.() -> Unit): Unit =
     MarkdownList().let { list ->
         listContent(list)
-        if (list.content.isNotEmpty()) {
-            append(list.content)
-        }
+        append(list.content)
     }
 
 inline fun MarkdownList.item(item: () -> String): Unit = append("* ${item()}\n")
