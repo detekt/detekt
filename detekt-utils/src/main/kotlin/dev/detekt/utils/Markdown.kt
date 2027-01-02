@@ -42,7 +42,15 @@ inline fun MarkdownContent.orderedList(sectionList: () -> List<String>) {
 // Note: Use double-backticks here to be able to render code that itself contains backticks.
 inline fun MarkdownContent.code(code: () -> String) = "``${code()}``"
 
-inline fun MarkdownContent.codeBlock(syntax: String = "kotlin", code: () -> String) = "```$syntax\n${code()}\n```"
+inline fun MarkdownContent.codeBlock(syntax: String = "kotlin", code: () -> String): String {
+    val content = code()
+    val longestBacktickRun = Regex("`+").findAll(content).maxOfOrNull { it.value.length } ?: 0
+    var fence = "```"
+    while (fence.length <= longestBacktickRun) {
+        fence += "`"
+    }
+    return "$fence$syntax\n$content\n$fence"
+}
 
 fun MarkdownContent.emptyLine(): Unit = append("")
 
