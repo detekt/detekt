@@ -28,6 +28,7 @@ internal fun Project.setDetektTaskDefaults(extension: DetektExtension) {
 
         it.debug.convention(extension.debug)
         it.parallel.convention(extension.parallel)
+        it.maxHeapSize.convention(extension.maxHeapSize)
         it.disableDefaultRuleSets.convention(extension.disableDefaultRuleSets)
         it.buildUponDefaultConfig.convention(extension.buildUponDefaultConfig)
         it.autoCorrect.convention(extension.autoCorrect)
@@ -61,6 +62,7 @@ internal fun Project.setCreateBaselineTaskDefaults(extension: DetektExtension) {
         it.config.convention(project.provider { extension.config })
         it.debug.convention(extension.debug)
         it.parallel.convention(extension.parallel)
+        it.maxHeapSize.convention(extension.maxHeapSize)
         it.disableDefaultRuleSets.convention(extension.disableDefaultRuleSets)
         it.buildUponDefaultConfig.convention(extension.buildUponDefaultConfig)
         it.autoCorrect.convention(extension.autoCorrect)
