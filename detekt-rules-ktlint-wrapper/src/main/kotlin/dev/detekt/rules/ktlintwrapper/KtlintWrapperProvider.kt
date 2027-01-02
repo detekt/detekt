@@ -104,6 +104,7 @@ import dev.detekt.rules.ktlintwrapper.wrappers.ValueArgumentComment
 import dev.detekt.rules.ktlintwrapper.wrappers.ValueParameterComment
 import dev.detekt.rules.ktlintwrapper.wrappers.WhenEntryBracing
 import dev.detekt.rules.ktlintwrapper.wrappers.Wrapping
+import io.github.ktlint.core.rule.engine.core.api.KtlintKotlinCompiler
 
 /**
  * This rule set provides wrappers for rules implemented by ktlint - https://ktlint.github.io/ktlint/.
@@ -120,6 +121,11 @@ import dev.detekt.rules.ktlintwrapper.wrappers.Wrapping
 class KtlintWrapperProvider : RuleSetProvider {
 
     override val ruleSetId = RuleSetId("ktlint")
+
+    init {
+        // Loading it replaces IntelliJ's global state, so that must not wait until a rule needs it during the analysis.
+        val _ = KtlintKotlinCompiler
+    }
 
     @Suppress("LongMethod")
     override fun instance() =

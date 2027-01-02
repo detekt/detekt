@@ -38,6 +38,11 @@ dependencies {
     extraDepsToPackage(libs.slf4j.nop)
 }
 
+tasks.test {
+    // Finds LoadProviderFirst
+    systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
+}
+
 tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE // allow duplicates
     dependsOn(configurations.runtimeClasspath, extraDepsToPackage)

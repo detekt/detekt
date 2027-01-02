@@ -21,6 +21,7 @@ import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
 import kotlin.io.path.Path
 import kotlin.io.path.absolutePathString
+import kotlin.io.path.writeText
 
 class RunnerSpec {
 
@@ -32,6 +33,16 @@ class RunnerSpec {
             jar.write(config.toByteArray())
             jar.closeEntry()
         }
+    }
+
+    private fun runInNewProcess(classpath: String, vararg args: String): String {
+        val java = Path(System.getProperty("java.home"), "bin", "java")
+        val process = ProcessBuilder(java.toString(), "-cp", classpath, "dev.detekt.cli.Main", *args)
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().readText()
+        process.waitFor()
+        return output
     }
 
     @Test
@@ -46,30 +57,13 @@ class RunnerSpec {
 
         createConfigJar(tempJar, "resources/config/path/failingconfig.yml", content)
 
-        val java = Path(
-            System.getProperty("java.home"),
-            "bin",
-            "java",
-        )
-
-        val process = ProcessBuilder(
-            java.toString(),
-            "-cp",
-            listOf(detektJar, tempJar.toString()).joinToString(File.pathSeparator),
-            "dev.detekt.cli.Main",
+        val output = runInNewProcess(
+            classpath = listOf(detektJar, tempJar.toString()).joinToString(File.pathSeparator),
             "--input",
             inputPath.toString(),
             "--config-resource",
             "resources/config/path/failingconfig.yml",
         )
-            .redirectErrorStream(true)
-            .start()
-
-        val output = process.inputStream
-            .bufferedReader()
-            .readText()
-
-        process.waitFor()
 
         assertThat(output).contains("Property 'nonexistent-ruleset' is misspelled or does not exist.")
     }
@@ -252,6 +246,25 @@ class RunnerSpec {
 
         private val modificationMessagePrefix = "File "
         private val modificationMessageSuffix = " was modified"
+
+        @Test
+        @Suppress("StringShouldBeRawString")
+        fun `corrects a string template in a new process`(@TempDir tempDir: Path) {
+            val file = tempDir.resolve("Template.kt")
+            file.writeText("fun greet(name: String) = \"\${name} there\"\n")
+
+            val output = runInNewProcess(
+                classpath = System.getProperty("java.class.path"),
+                "--base-path",
+                tempDir.toString(),
+                "--input",
+                tempDir.toString(),
+                "--auto-correct",
+            )
+
+            assertThat(output).doesNotContain("Exception")
+            assertThat(file).content().isEqualTo("fun greet(name: String) = \"\$name there\"\n")
+        }
 
         @Test
         fun `succeeds with --autocorrect with zero autocorrectable fixes`() {
