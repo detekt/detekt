@@ -584,5 +584,64 @@ class UnusedParameterSpec(val env: KotlinEnvironmentContainer) {
 
             assertThat(subject.lintWithContext(env, code)).isEmpty()
         }
+
+        @Test
+        fun `does not report a parameter whose call does not resolve - #9981`() {
+            // Without the SAM-with-receiver compiler plugin (as in `kotlin-dsl` modules) the implicit `Test` receiver
+            // of `configure()` is missing. Gradle's `Project.configure` is another candidate, so resolution fails with
+            // "none of the following candidates is applicable" even though `configure` is the parameter.
+            val code = """
+                fun interface Action<T> {
+                    fun execute(t: T)
+                }
+                interface Test {
+                    var maxParallelForks: Int
+                }
+                interface Project {
+                    fun configure(target: Any, action: Any): Any
+                    fun <T> configure(targets: Iterable<T>, action: Action<in T>): Iterable<T>
+                    fun configureEachTest(action: Action<in Test>)
+                }
+
+                internal fun Project.configureTests(configure: Test.() -> Unit) {
+                    configureEachTest {
+                        maxParallelForks = 2
+                        configure()
+                    }
+                }
+            """.trimIndent()
+
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).isEmpty()
+        }
+
+        @Test
+        fun `reports a parameter shadowed by a local variable whose call does not resolve`() {
+            val code = """
+                interface Test
+                interface Project {
+                    fun configure(target: Any, action: Any): Any
+                }
+
+                fun Project.configureTests(configure: Test.() -> Unit) {
+                    val configure: Test.() -> Unit = {}
+                    run {
+                        configure()
+                    }
+                }
+            """.trimIndent()
+
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).hasSize(1)
+        }
+
+        @Test
+        fun `reports a parameter when an unresolved call only shares its name`() {
+            val code = """
+                fun foo(unused: Int) {
+                    Any().unused()
+                }
+            """.trimIndent()
+
+            assertThat(subject.lintWithContext(env, code, allowCompilationErrors = true)).hasSize(1)
+        }
     }
 }

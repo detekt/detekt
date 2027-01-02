@@ -20,9 +20,17 @@ import dev.detekt.psi.isOpen
 import dev.detekt.psi.isOperator
 import dev.detekt.psi.isOverride
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
+import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.components.scopeContext
+import org.jetbrains.kotlin.analysis.api.resolution.KaExplicitReceiverValue
+import org.jetbrains.kotlin.analysis.api.resolution.KaImplicitInvokeCall
+import org.jetbrains.kotlin.analysis.api.resolution.errors
 import org.jetbrains.kotlin.analysis.api.resolution.resolveSuccessfulSymbol
+import org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaVariableSymbol
+import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtConstructor
@@ -166,8 +174,33 @@ private class ParameterUsageVisitor : DetektVisitor() {
 
         analyze(expression) {
             @OptIn(KaExperimentalApi::class)
-            val symbol = expression.resolveSuccessfulSymbol() as? KaValueParameterSymbol ?: return
-            symbol.psi?.let { usedParameters.add(it) }
+            val symbol = expression.resolveSuccessfulSymbol() ?: expression.receiverOfFailedImplicitInvoke()
+            (symbol as? KaValueParameterSymbol)?.psi?.let { usedParameters.add(it) }
+        }
+    }
+
+    /**
+     * Returns the variable that `expression()` calls through `invoke` when that call fails to resolve.
+     *
+     * Without compiler plugins such as SAM-with-receiver (`kotlin-dsl` modules, #7531), a call like `configure()` on
+     * a `configure: Test.() -> Unit` parameter can miss its implicit receiver and fail to resolve (#9981). The Analysis
+     * API still reports the implicit `invoke` on `expression` as a candidate, but not the variable it is invoked on, so
+     * the variable is looked up in the scopes at `expression`, innermost first, as the compiler does.
+     */
+    @OptIn(KaExperimentalApi::class)
+    context(_: KaSession)
+    private fun KtNameReferenceExpression.receiverOfFailedImplicitInvoke(): KaVariableSymbol? {
+        val call = parent as? KtCallExpression ?: return null
+        if (call.calleeExpression != this) return null
+
+        val invokesThis = call.tryResolveCall()?.errors.orEmpty()
+            .flatMap { it.candidateCalls }
+            .any { it is KaImplicitInvokeCall && (it.dispatchReceiver as? KaExplicitReceiverValue)?.expression == this }
+        if (!invokesThis) return null
+
+        val name = getReferencedNameAsName()
+        return containingKtFile.scopeContext(this).scopes.firstNotNullOfOrNull { scopeWithKind ->
+            scopeWithKind.scope.callables(name).filterIsInstance<KaVariableSymbol>().firstOrNull()
         }
     }
 }
