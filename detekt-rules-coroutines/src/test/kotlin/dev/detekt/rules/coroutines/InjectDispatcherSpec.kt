@@ -248,6 +248,123 @@ class InjectDispatcherSpec(val env: KotlinEnvironmentContainer) {
             """.trimIndent()
             assertThat(subject.lintWithContext(env, code)).isEmpty()
         }
+
+        @Test
+        fun `does not report when a packaged custom dispatchers class is used as a property`() {
+            val code = """
+                package com.example
+
+                import kotlinx.coroutines.CoroutineDispatcher
+                import kotlinx.coroutines.launch
+                import kotlinx.coroutines.runBlocking
+
+                interface DispatcherProvider {
+                    val IO: CoroutineDispatcher
+                }
+
+                class DispatcherUser(private val dispatchers: DispatcherProvider) {
+                    fun dispatch() {
+                        runBlocking { launch(dispatchers.IO) { } }
+                    }
+                }
+            """.trimIndent()
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+
+        @Test
+        fun `does not report when a packaged custom dispatchers class is used as a constructor parameter`() {
+            val code = """
+                package com.example
+
+                import kotlinx.coroutines.CoroutineDispatcher
+                import kotlinx.coroutines.launch
+                import kotlinx.coroutines.runBlocking
+
+                interface DispatcherProvider {
+                    val IO: CoroutineDispatcher
+                }
+
+                class MyRepository(dispatchers: DispatcherProvider) {
+                    init {
+                        runBlocking { launch(dispatchers.IO) { } }
+                    }
+                }
+            """.trimIndent()
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+
+        @Test
+        fun `does not report when a packaged custom dispatchers class is used as a function parameter`() {
+            val code = """
+                package com.example
+
+                import kotlinx.coroutines.CoroutineDispatcher
+                import kotlinx.coroutines.launch
+                import kotlinx.coroutines.runBlocking
+
+                interface DispatcherProvider {
+                    val IO: CoroutineDispatcher
+                }
+
+                fun useDispatchers(dispatchers: DispatcherProvider) {
+                    runBlocking {
+                        launch(dispatchers.IO) { }
+                    }
+                }
+            """.trimIndent()
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+
+        @Test
+        fun `does not report when a custom dispatchers class is used as a class body property`() {
+            val code = """
+                package com.example
+
+                import kotlinx.coroutines.CoroutineDispatcher
+                import kotlinx.coroutines.launch
+                import kotlinx.coroutines.runBlocking
+
+                interface DispatcherProvider {
+                    val IO: CoroutineDispatcher
+                }
+
+                class DispatcherUser {
+                    lateinit var dispatchers: DispatcherProvider
+
+                    fun dispatch() {
+                        runBlocking { launch(dispatchers.IO) { } }
+                    }
+                }
+            """.trimIndent()
+            assertThat(subject.lintWithContext(env, code)).isEmpty()
+        }
+
+        @Test
+        fun `reports when a packaged custom dispatchers object is used directly`() {
+            val code = """
+                package com.example
+
+                import kotlinx.coroutines.CoroutineDispatcher
+                import kotlinx.coroutines.launch
+                import kotlinx.coroutines.runBlocking
+
+                interface DispatcherProvider {
+                    val IO: CoroutineDispatcher
+                }
+
+                @Suppress("InjectDispatcher")
+                object AppDispatchers : DispatcherProvider {
+                    override val IO = kotlinx.coroutines.Dispatchers.IO
+                }
+
+                class DispatcherUser {
+                    fun dispatch() {
+                        runBlocking { launch(AppDispatchers.IO) { } }
+                    }
+                }
+            """.trimIndent()
+            assertThat(subject.lintWithContext(env, code)).hasSize(1)
+        }
     }
 
     @Nested
