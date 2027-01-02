@@ -147,6 +147,17 @@ class ExplicitCollectionElementAccessMethodSpec {
             }
 
             @Test
+            fun `reports map element access with get method inherited from HashMap`() {
+                val code = """
+                    fun f() {
+                        val map = java.util.LinkedHashMap<String, String>()
+                        val value = map.get("key")
+                    }
+                """.trimIndent()
+                assertThat(subject.lintWithContext(env, code)).hasSize(1)
+            }
+
+            @Test
             fun `reports map element access with get method from map in a chain`() {
                 val code = """
                     fun f() {
@@ -401,6 +412,17 @@ class ExplicitCollectionElementAccessMethodSpec {
             }
 
             @Test
+            fun `does not report get inherited from a generic Java interface`() {
+                val code = """
+                    import java.util.concurrent.ScheduledFuture
+                    import java.util.concurrent.TimeUnit
+
+                    fun f(future: ScheduledFuture<String>): String = future.get(1, TimeUnit.SECONDS)
+                """.trimIndent()
+                assertThat(subject.lintWithContext(env, code)).isEmpty()
+            }
+
+            @Test
             fun `does not report Field get`() {
                 val code = """
                     fun f(field: java.lang.reflect.Field) {
@@ -421,6 +443,18 @@ class ExplicitCollectionElementAccessMethodSpec {
                     fun f() {
                         val custom = Custom()
                         val value = custom.get(0)
+                    }
+                """.trimIndent()
+                assertThat(subject.lintWithContext(env, code)).hasSize(1)
+            }
+
+            @Test
+            fun `reports get operator inherited from a generic Kotlin interface`() {
+                val code = """
+                    interface Repo<T> { operator fun get(key: String): T }
+                    abstract class StringRepo : Repo<String>
+                    fun f(repo: StringRepo) {
+                        val value = repo.get("key")
                     }
                 """.trimIndent()
                 assertThat(subject.lintWithContext(env, code)).hasSize(1)

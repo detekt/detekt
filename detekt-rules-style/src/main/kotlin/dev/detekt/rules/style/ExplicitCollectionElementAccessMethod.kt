@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
+import org.jetbrains.kotlin.analysis.api.symbols.fakeOverrideOriginal
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.allSupertypes
@@ -120,13 +121,19 @@ class ExplicitCollectionElementAccessMethod(config: Config) :
     @Suppress("ReturnCount")
     context(_: KaSession)
     private fun shouldReplace(function: KaNamedFunctionSymbol): Boolean {
+        // Generic substitution hides the Java origin of an inherited method: ScheduledFuture
+        // inherits Future.get, but the substituted symbol no longer looks like a Java symbol.
+        // Judge the original declaration instead, so such methods are not mistaken for Kotlin
+        // operator functions.
+        val original = function.fakeOverrideOriginal
+
         // The intent of kotlin operation functions is to support indexed accessed, so should always be replaced.
-        val isJava = function.origin.let { it == KaSymbolOrigin.JAVA_SOURCE || it == KaSymbolOrigin.JAVA_LIBRARY }
+        val isJava = original.origin.let { it == KaSymbolOrigin.JAVA_SOURCE || it == KaSymbolOrigin.JAVA_LIBRARY }
         if (!isJava) return true
 
         // It does not always make sense for all Java get/set functions to be replaced by index accessors.
         // Only recommend known collection types.
-        val javaClass = (function.containingDeclaration as? KaClassSymbol)?.classId ?: return false
+        val javaClass = (original.containingDeclaration as? KaClassSymbol)?.classId ?: return false
         return javaClass in setOf(
             ClassId.fromString("java/util/ArrayList"),
             ClassId.fromString("java/util/HashMap"),
