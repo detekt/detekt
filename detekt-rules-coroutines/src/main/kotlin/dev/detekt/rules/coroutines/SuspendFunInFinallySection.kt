@@ -6,6 +6,7 @@ import dev.detekt.api.Entity
 import dev.detekt.api.Finding
 import dev.detekt.api.RequiresAnalysisApi
 import dev.detekt.api.Rule
+import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.resolveToCall
 import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.resolution.KaFunctionCall
@@ -14,9 +15,15 @@ import org.jetbrains.kotlin.analysis.api.resolution.symbol
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.types.expandedSymbol
+import org.jetbrains.kotlin.analysis.api.types.isSubtypeOf
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.psi.KtBinaryExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFinallySection
-import org.jetbrains.kotlin.psi.KtValueArgument
+import org.jetbrains.kotlin.psi.KtPsiUtil
 import org.jetbrains.kotlin.psi.psiUtil.forEachDescendantOfType
 
 /**
@@ -68,10 +75,12 @@ class SuspendFunInFinallySection(config: Config) :
                 ?: false
             if (!isSuspend) return false
 
-            val parentCalls = expression.parentCallsUpTo(topParent)
-            val withContextFun = parentCalls.findFunction("kotlinx.coroutines.withContext") ?: return true
-            val firstArgument = withContextFun.valueArguments.first()
-            !isNonCancellableArgument(firstArgument)
+            val effectiveContext = expression.parentCallsUpTo(topParent)
+                .filter { isWithContextCall(it) }
+                .mapNotNull { it.valueArguments.firstOrNull()?.getArgumentExpression() }
+                .map { classifyContext(it) }
+                .firstOrNull { it != ContextKind.OTHER }
+            effectiveContext != ContextKind.NON_CANCELLABLE
         }
 
     private fun KaFunctionCall<*>.isSuspendCall() = (symbol as? KaNamedFunctionSymbol)?.isSuspend ?: false
@@ -81,24 +90,42 @@ class SuspendFunInFinallySection(config: Config) :
             .takeWhile { it != topParent }
             .filterIsInstance<KtCallExpression>()
 
-    private fun Sequence<KtCallExpression>.findFunction(fqName: String) =
-        firstOrNull {
-            analyze(it) {
-                it.resolveToCall()
-                    ?.successfulFunctionCallOrNull()
-                    ?.symbol
-                    ?.callableId
-                    ?.run { asSingleFqName().asString() } == fqName
-            }
-        }
+    context(_: KaSession)
+    private fun isWithContextCall(call: KtCallExpression): Boolean =
+        call.resolveToCall()
+            ?.successfulFunctionCallOrNull()
+            ?.symbol
+            ?.callableId
+            ?.asSingleFqName()
+            ?.asString() == WITH_CONTEXT_FQ_NAME
 
-    private fun isNonCancellableArgument(arg: KtValueArgument) =
-        arg.getArgumentExpression()?.let { expression ->
-            analyze(expression) {
-                expression.expressionType
-                    ?.expandedSymbol
-                    ?.classId
-                    ?.run { asSingleFqName().asString() } == "kotlinx.coroutines.NonCancellable"
-            }
-        } ?: false
+    context(_: KaSession)
+    private fun classifyContext(expression: KtExpression?): ContextKind {
+        val unwrapped = expression?.let(KtPsiUtil::safeDeparenthesize)
+        return when {
+            unwrapped is KtBinaryExpression && unwrapped.operationToken == KtTokens.PLUS ->
+                classifyContext(unwrapped.right).takeIf { it != ContextKind.OTHER }
+                    ?: classifyContext(unwrapped.left)
+
+            unwrapped?.expressionType?.expandedSymbol?.classId == NON_CANCELLABLE_CLASS_ID ->
+                ContextKind.NON_CANCELLABLE
+
+            unwrapped?.expressionType?.isSubtypeOf(JOB_CLASS_ID) == true ->
+                ContextKind.OVERRIDES_JOB
+
+            else -> ContextKind.OTHER
+        }
+    }
+
+    private enum class ContextKind {
+        NON_CANCELLABLE,
+        OVERRIDES_JOB,
+        OTHER,
+    }
+
+    companion object {
+        private const val WITH_CONTEXT_FQ_NAME = "kotlinx.coroutines.withContext"
+        private val NON_CANCELLABLE_CLASS_ID = ClassId.topLevel(FqName("kotlinx.coroutines.NonCancellable"))
+        private val JOB_CLASS_ID = ClassId.topLevel(FqName("kotlinx.coroutines.Job"))
+    }
 }
